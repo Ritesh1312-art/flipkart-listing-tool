@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipkart Listing Tool</title>
+<style>
+  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f1f3f6;color:#212121}
+  header{background:#2874f0;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  header h1{font-size:20px;margin:0}
+  .btn{background:#2874f0;color:#fff;border:0;padding:10px 16px;border-radius:4px;cursor:pointer;font-size:15px}
+  .btn.yellow{background:#ffe500;color:#212121;font-weight:700}
+  .btn.green{background:#388e3c}
+  .btn.grey{background:#fff;color:#2874f0;border:1px solid #2874f0}
+  .card{background:#fff;margin:16px auto;max-width:860px;padding:18px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  label{display:block;font-weight:600;margin:12px 0 4px}
+  input,textarea,select{width:100%;padding:10px;border:1px solid #c2c2c2;border-radius:4px;font-size:15px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:180px}
+  .out{background:#f7f9fc;border:1px solid #dbe4f0;border-radius:4px;padding:12px;white-space:pre-wrap;margin:6px 0}
+  .small{font-size:13px;color:#555}
+  #lock{max-width:420px;margin:60px auto}
+  .hidden{display:none}
+  img#preview{max-width:220px;margin-top:8px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="lock" class="card">
+  <h2>Flipkart Listing Tool</h2>
+  <p class="small" id="lockMsg">Password daaliye.</p>
+  <label>Password</label>
+  <input type="password" id="pwInput" autocomplete="current-password">
+  <p><button class="btn" id="unlockBtn">Kholiye</button></p>
+  <p class="small">Pehli baar hai to jo password yahan banayenge, wahi aage lagega. Password sirf isi browser mein save hota hai.</p>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <h1>Flipkart Listing Tool</h1>
+  <div>
+    <a href="https://seller.flipkart.com/" target="_blank" rel="noopener"><button class="btn yellow">Flipkart Seller Login</button></a>
+    <button class="btn grey" id="logoutBtn">Lock</button>
+  </div>
+</header>
+
+<div class="card">
+  <h3>Settings</h3>
+  <label>Google AI (Gemini) API Key — free tier</label>
+  <input type="password" id="apiKey" placeholder="AIza... apni key yahan daaliye">
+  <p class="small">Key sirf isi browser mein save hoti hai, kahin bheji nahi jati (sirf Google ko listing banane ke liye). Key na ho to basic template se listing banegi.</p>
+  <button class="btn grey" id="saveKeyBtn">Key Save Kijiye</button>
+  <button class="btn grey" id="testKeyBtn">Key Test Kijiye</button>
+  <span id="keyStatus" class="small"></span>
+  <hr>
+  <label>Naya Password (badalna ho to)</label>
+  <input type="password" id="newPw">
+  <p><button class="btn grey" id="changePwBtn">Password Badliye</button></p>
+</div>
+
+<div class="card">
+  <h3>Product ki Jaankari (ek-ek listing)</h3>
+  <label>Product Photo</label>
+  <input type="file" id="photo" accept="image/*">
+  <img id="preview" class="hidden" alt="Product photo">
+  <label>Product ka Naam / Kya hai</label>
+  <input id="pName" value="Men Cotton Round Neck T-Shirt">
+  <div class="row">
+    <div><label>Brand</label><input id="pBrand" value="Generic"></div>
+    <div><label>Category</label><input id="pCat" value="Men T-Shirts"></div>
+  </div>
+  <div class="row">
+    <div><label>Color</label><input id="pColor" value="Blue"></div>
+    <div><label>Size</label><input id="pSize" value="M, L, XL"></div>
+    <div><label>Material</label><input id="pMat" value="Cotton"></div>
+  </div>
+  <div class="row">
+    <div><label>Selling Price (₹)</label><input id="pPrice" type="number" value="499"></div>
+    <div><label>MRP (₹)</label><input id="pMrp" type="number" value="999"></div>
+    <div><label>Stock</label><input id="pStock" type="number" value="50"></div>
+  </div>
+  <label>Khaas Baatein (features)</label>
+  <textarea id="pFeat" rows="3">Soft breathable cotton, comfortable fit, daily wear ke liye best, machine washable</textarea>
+  <p><button class="btn green" id="genBtn">Listing Banaiye</button> <span id="genStatus" class="small"></span></p>
+</div>
+
+<div class="card hidden" id="resultCard">
+  <h3>Taiyaar Listing</h3>
+  <div id="outputs"></div>
+  <p>
+    <button class="btn" id="copyJsonBtn">Extension ke liye JSON Copy Kijiye</button>
+    <button class="btn grey" id="downloadJsonBtn">JSON Download</button>
+  </p>
+  <p class="small">Phir Flipkart Seller Login karke listing page kholiye, extension ka peela "Auto Fill Listing" button dabaiye — form auto-fill ho jayega. Photo khud lagaiye, phir Submit aapke haath mein hai.</p>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let listing=null;
+
+// --- Password (client-side lock) ---
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function unlock(){
+  const pw=$('pwInput').value; if(!pw){$('lockMsg').textContent='Password likhiye.';return;}
+  const saved=localStorage.getItem('flt_pw');
+  const h=await hash(pw);
+  if(!saved){localStorage.setItem('flt_pw',h);}
+  else if(saved!==h){$('lockMsg').textContent='Galat password hai.';return;}
+  $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('apiKey').value=localStorage.getItem('flt_key')||'';
+}
+$('unlockBtn').onclick=unlock;
+$('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+if(!localStorage.getItem('flt_pw'))$('lockMsg').textContent='Pehli baar: apna password banaiye.';
+$('logoutBtn').onclick=()=>location.reload();
+$('changePwBtn').onclick=async()=>{const p=$('newPw').value;if(p.length<4){alert('Password kam se kam 4 akshar ka rakhiye.');return;}localStorage.setItem('flt_pw',await hash(p));$('newPw').value='';alert('Password badal gaya.');};
+
+// --- API key ---
+$('saveKeyBtn').onclick=()=>{localStorage.setItem('flt_key',$('apiKey').value.trim());$('keyStatus').textContent='Key save ho gayi.';};
+$('testKeyBtn').onclick=async()=>{
+  const key=$('apiKey').value.trim(); if(!key){$('keyStatus').textContent='Pehle key daaliye.';return;}
+  $('keyStatus').textContent='Test ho raha hai...';
+  try{await gemini(key,'Sirf "OK" likhiye.');$('keyStatus').textContent='Key kaam kar rahi hai ✓';}
+  catch(e){$('keyStatus').textContent='Key kaam nahi ki: '+e.message;}
+};
+async function gemini(key,prompt){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();
+  return d.candidates[0].content.parts.map(p=>p.text).join('');
+}
+
+// --- Photo preview ---
+$('photo').onchange=e=>{const f=e.target.files[0];if(f){$('preview').src=URL.createObjectURL(f);$('preview').classList.remove('hidden');}};
+
+// --- Listing generation ---
+function templateListing(v){
+  const off=v.mrp>v.price?Math.round((1-v.price/v.mrp)*100):0;
+  return {
+    title:`${v.brand} ${v.name} - ${v.color} | ${v.material} | Size ${v.size}`,
+    highlights:v.features.split(',').map(s=>s.trim()).filter(Boolean).join('\n'),
+    description:`${v.brand} ka ${v.name} (${v.color}) roz ke istemal ke liye behtareen hai. Material: ${v.material}. Size uplabdh: ${v.size}. ${v.features}. Abhi ₹${v.price} mein, MRP ₹${v.mrp} (${off}% off).`,
+    specifications:`Brand: ${v.brand}\nCategory: ${v.category}\nColor: ${v.color}\nSize: ${v.size}\nMaterial: ${v.material}\nStock: ${v.stock}`,
+    keywords:`${v.name.toLowerCase()}, ${v.category.toLowerCase()}, ${v.color.toLowerCase()} ${v.name.toLowerCase()}, buy online india`,
+    price:String(v.price), mrp:String(v.mrp)
+  };
+}
+$('genBtn').onclick=async()=>{
+  const v={name:$('pName').value,brand:$('pBrand').value,category:$('pCat').value,color:$('pColor').value,
+    size:$('pSize').value,material:$('pMat').value,price:+$('pPrice').value,mrp:+$('pMrp').value,
+    stock:$('pStock').value,features:$('pFeat').value};
+  const key=($('apiKey').value||'').trim();
+  $('genStatus').textContent='Listing ban rahi hai...';
+  if(key){
+    try{
+      const prompt=`Flipkart seller listing banaiye is product ke liye. Sirf JSON dijiye, koi extra text nahi. Keys: title (SEO friendly, 120 char ke andar), highlights (har line mein ek point), description (150-200 shabd), specifications (har line "Naam: Value"), keywords (comma se alag search keywords). Product: ${JSON.stringify(v)}`;
+      const txt=await gemini(key,prompt);
+      const parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+      listing={...parsed,price:String(v.price),mrp:String(v.mrp)};
+      $('genStatus').textContent='Google AI se listing ban gayi ✓';
+    }catch(e){
+      listing=templateListing(v);
+      $('genStatus').textContent='AI key se nahi bana ('+e.message+'), basic template se bana diya hai.';
+    }
+  }else{
+    listing=templateListing(v);
+    $('genStatus').textContent='Bina key ke basic template se listing bani hai.';
+  }
+  showListing();
+};
+function showListing(){
+  const labels={title:'Title',highlights:'Highlights',description:'Description',specifications:'Specifications',keywords:'Keywords',price:'Selling Price (₹)',mrp:'MRP (₹)'};
+  $('outputs').innerHTML=Object.keys(labels).map(k=>
+    `<label>${labels[k]}</label><div class="out" id="out_${k}"></div><button class="btn grey" data-copy="${k}">Copy</button>`).join('');
+  Object.keys(labels).forEach(k=>{$('out_'+k).textContent=listing[k]||'';});
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(listing[b.dataset.copy]||''));
+  $('resultCard').classList.remove('hidden');
+  localStorage.setItem('flt_last_listing',JSON.stringify(listing));
+}
+$('copyJsonBtn').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(listing));alert('JSON copy ho gaya. Extension popup mein "Clipboard se JSON lo" dabaiye.');};
+$('downloadJsonBtn').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(listing,null,2)],{type:'application/json'}));
+  a.download='listing.json';a.click();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Flipkart Listing Auto Fill</title>
+<style>
+  body { font-family: Arial, sans-serif; width: 340px; margin: 0; padding: 14px; background: #fff8e1; color: #222; }
+  h2 { margin: 0 0 4px; font-size: 16px; color: #2874f0; }
+  p { margin: 0 0 10px; font-size: 12px; color: #555; }
+  label { font-size: 12px; font-weight: bold; display: block; margin-top: 8px; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 6px; margin-top: 3px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+  textarea { min-height: 44px; resize: vertical; }
+  button { width: 100%; padding: 10px; margin-top: 10px; border: 0; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  #fillBtn { background: #2874f0; color: #fff; }
+  #clipBtn { background: #ffe500; color: #222; }
+  #saveBtn { background: #e0e0e0; color: #222; }
+  #status { font-size: 12px; margin-top: 10px; min-height: 16px; }
+</style>
+</head>
+<body>
+<h2>Flipkart Listing Auto Fill</h2>
+<p>Listing data yahan bhariye ya JSON paste kijiye, phir Seller Hub ke listing page par "Auto Fill" dabaiye. Submit aap khud karenge.</p>
+
+<label>Listing JSON (tool se copy karke paste karein)</label>
+<textarea id="jsonInput" placeholder='{"title":"...","highlights":"...","description":"...","specifications":"...","keywords":"...","price":"499","mrp":"999"}'></textarea>
+<button id="clipBtn" type="button">Clipboard se JSON lo</button>
+
+<label>Title</label><input id="title">
+<label>Highlights (har line ek point)</label><textarea id="highlights"></textarea>
+<label>Description</label><textarea id="description"></textarea>
+<label>Specifications</label><textarea id="specifications"></textarea>
+<label>Keywords / Search Terms</label><input id="keywords">
+<label>Selling Price (₹)</label><input id="price" inputmode="numeric">
+<label>MRP (₹)</label><input id="mrp" inputmode="numeric">
+
+<button id="saveBtn" type="button">Save karo</button>
+<button id="fillBtn" type="button">Is page par Auto Fill karo</button>
+<div id="status"></div>
+<script src="popup.js"></script>
+</body>
+</html>
