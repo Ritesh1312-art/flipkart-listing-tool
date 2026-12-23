@@ -68,13 +68,29 @@ function fillListing(listing) {
   return filled;
 }
 
+function injectTheme() {
+  if (document.getElementById("fk-autofill-theme")) return;
+  const style = document.createElement("style");
+  style.id = "fk-autofill-theme";
+  style.textContent = [
+    "@keyframes fkShine{from{background-position:-200% 0}to{background-position:200% 0}}",
+    "@keyframes fkPulseGlow{0%,100%{box-shadow:0 0 18px rgba(168,85,247,.55),0 0 44px rgba(124,58,237,.35)}50%{box-shadow:0 0 30px rgba(232,121,249,.85),0 0 70px rgba(168,85,247,.55)}}",
+    "@keyframes fkFloatIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}",
+    "#fk-autofill-btn{position:fixed;bottom:24px;right:20px;z-index:999999;border:1px solid rgba(232,121,249,.65);padding:14px 22px;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;font-family:'Segoe UI',Arial,sans-serif;letter-spacing:.2px;background:linear-gradient(110deg,#2e1065,#7c3aed,#c026d3,#a855f7,#2e1065);background-size:220% auto;animation:fkShine 3.2s linear infinite,fkPulseGlow 2.4s ease-in-out infinite,fkFloatIn .5s ease both;transition:transform .15s ease,filter .15s ease}",
+    "#fk-autofill-btn:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.15)}",
+    "#fk-autofill-btn:active{transform:scale(.98)}",
+    "#fk-autofill-toast{position:fixed;bottom:92px;right:20px;z-index:999999;color:#fff;padding:13px 17px;border-radius:14px;font-size:14px;line-height:1.5;max-width:330px;font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(155deg,rgba(59,7,100,.96),rgba(18,4,31,.97) 55%,rgba(8,2,18,.98));border:1px solid rgba(168,85,247,.6);box-shadow:0 10px 32px rgba(0,0,0,.6),0 0 24px rgba(168,85,247,.45);animation:fkFloatIn .45s ease both}",
+  ].join("\n");
+  (document.head || document.documentElement).appendChild(style);
+}
+
 function showToast(msg) {
+  injectTheme();
   const old = document.getElementById("fk-autofill-toast");
   if (old) old.remove();
   const div = document.createElement("div");
   div.id = "fk-autofill-toast";
   div.textContent = msg;
-  div.style.cssText = "position:fixed;bottom:90px;right:20px;z-index:999999;background:#222;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;max-width:320px;box-shadow:0 4px 16px rgba(0,0,0,.3)";
   document.body.appendChild(div);
   setTimeout(() => div.remove(), 6000);
 }
@@ -103,11 +119,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // Floating button
 function addButton() {
+  injectTheme();
   if (document.getElementById("fk-autofill-btn")) return;
   const btn = document.createElement("button");
   btn.id = "fk-autofill-btn";
   btn.textContent = "⚡ Auto Fill Listing";
-  btn.style.cssText = "position:fixed;bottom:24px;right:20px;z-index:999999;background:#ffe500;color:#222;border:0;padding:14px 20px;border-radius:999px;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)";
   btn.addEventListener("click", () => runAutofill(null));
   document.body.appendChild(btn);
 }

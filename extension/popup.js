@@ -12,7 +12,13 @@ function readForm() {
 function writeForm(data) {
   FIELDS.forEach((f) => {
     if (data && data[f] !== undefined && data[f] !== null) {
-      document.getElementById(f).value = Array.isArray(data[f]) ? data[f].join("\n") : String(data[f]);
+      const el = document.getElementById(f);
+      el.value = Array.isArray(data[f]) ? data[f].join("\n") : String(data[f]);
+      if (el.value) {
+        el.classList.remove("filled");
+        void el.offsetWidth; // animation dobara chalane ke liye reflow
+        el.classList.add("filled");
+      }
     }
   });
 }
