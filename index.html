@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flipkart Listing Tool</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
 <style>
   *{box-sizing:border-box}
   :root{
@@ -224,20 +225,24 @@ async function gemini(key,parts){
     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
   if(!r.ok){let m='HTTP '+r.status;try{const d=await r.json();m=d.error&&d.error.message?d.error.message:m;}catch(_){}throw new Error(m);}
   const d=await r.json();
-  return d.candidates[0].content.parts.map(p=>p.text||'').join('');
+  const c=d.candidates&&d.candidates[0]; if(!c||!c.content||!c.content.parts)throw new Error('AI ne jawab nahi diya, dobara try kijiye.'); return c.content.parts.map(p=>p.text||'').join('');
 }
 
 // --- Photo ---
 $('photo').onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
   $('preview').src=URL.createObjectURL(f); $('preview').classList.remove('hidden');
-  const rd=new FileReader();
-  rd.onload=()=>{
-    const s=String(rd.result);
-    photoData={mime:f.type||'image/jpeg', base64:s.split(',')[1]};
+  const img=new Image();
+  img.onload=()=>{
+    const max=1024, scale=Math.min(1,max/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas');
+    cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    photoData={mime:'image/jpeg', base64:cv.toDataURL('image/jpeg',0.85).split(',')[1]};
     $('genStatus').textContent='Photo lag gayi ✓ Ab Generate dabaiye — baaki sab AI bharega.';
   };
-  rd.readAsDataURL(f);
+  img.onerror=()=>{$('genStatus').textContent='Photo padh nahi paya, dusri photo try kijiye.';};
+  img.src=URL.createObjectURL(f);
 };
 
 // --- Fill helpers ---
@@ -328,8 +333,9 @@ function showListing(){
   localStorage.setItem('flt_last_listing',JSON.stringify(listing));
   $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
-$('copyJsonBtn').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(listing));alert('JSON copy ho gaya. Extension popup mein "Clipboard se JSON lo" dabaiye.');};
-$('downloadJsonBtn').onclick=()=>{
+function syncEdits(){if(!listing)return;listing.price=String($('pPrice').value||listing.price);listing.mrp=String($('pMrp').value||listing.mrp);}
+$('copyJsonBtn').onclick=async()=>{syncEdits();try{await navigator.clipboard.writeText(JSON.stringify(listing));alert('JSON copy ho gaya. Extension popup mein "Clipboard se JSON lo" dabaiye.');}catch(_){alert('Copy nahi ho paya. JSON Download karke extension mein paste kijiye.');}};
+$('downloadJsonBtn').onclick=()=>{syncEdits();
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(listing,null,2)],{type:'application/json'}));
   a.download='listing.json';a.click();

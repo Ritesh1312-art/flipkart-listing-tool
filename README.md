@@ -27,8 +27,8 @@ Dhyaan dein: password aur API key sirf usi browser mein save hote hain jisme too
 2. Settings mein apni Google AI API key daaliye aur "Key Test Kijiye" se check kijiye
    - Free key yahan se milti hai: https://aistudio.google.com/apikey
    - Key na ho to basic template se listing ban jayegi
-3. Product ki photo aur jaankari bhariye (naam, brand, category, color, size, material, price, MRP, stock, khaas baatein)
-4. **Listing Banaiye** dabaiye — title, highlights, description, specifications, keywords taiyaar
+3. Product ki photo daaliye ya sirf naam likhiye
+4. **Generate — Sab Kuch Auto Bharo** dabaiye — brand, category, color, size, material, price, MRP, features aur title, highlights, description, specifications, keywords sab auto bhar jayega. Edit karna ho to kar lijiye
 5. **Extension ke liye JSON Copy Kijiye** dabaiye
 
 ## Extension install kaise karein (ek baar)
@@ -44,7 +44,7 @@ Dhyaan dein: password aur API key sirf usi browser mein save hote hain jisme too
 2. Extension icon par click karke **Clipboard se JSON lo** dabaiye, listing save ho jayegi
 3. Tool ke **Flipkart Seller Login** button se seller panel mein login kijiye
 4. Nayi listing ka page kholiye, category chuniye
-5. Page par peela **Auto Fill Listing** button dabaiye — title, highlights, description, specifications, keywords, price, MRP auto-fill ho jayega
+5. Page par purple **Auto Fill Listing** button dabaiye — title, highlights, description, specifications, keywords, price, MRP auto-fill ho jayega
 6. Product ki photo khud lagaiye
 7. Sab check karke **Submit** dabaiye — bas yahi aapka kaam hai
 
