@@ -5,97 +5,193 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flipkart Listing Tool</title>
 <style>
-  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f1f3f6;color:#212121}
-  header{background:#2874f0;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  header h1{font-size:20px;margin:0}
-  .btn{background:#2874f0;color:#fff;border:0;padding:10px 16px;border-radius:4px;cursor:pointer;font-size:15px}
-  .btn.yellow{background:#ffe500;color:#212121;font-weight:700}
-  .btn.green{background:#388e3c}
-  .btn.grey{background:#fff;color:#2874f0;border:1px solid #2874f0}
-  .card{background:#fff;margin:16px auto;max-width:860px;padding:18px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-  label{display:block;font-weight:600;margin:12px 0 4px}
-  input,textarea,select{width:100%;padding:10px;border:1px solid #c2c2c2;border-radius:4px;font-size:15px}
-  .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:180px}
-  .out{background:#f7f9fc;border:1px solid #dbe4f0;border-radius:4px;padding:12px;white-space:pre-wrap;margin:6px 0}
-  .small{font-size:13px;color:#555}
-  #lock{max-width:420px;margin:60px auto}
-  .hidden{display:none}
-  img#preview{max-width:220px;margin-top:8px;border-radius:4px}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#050208; --panel:rgba(24,10,44,.88); --panel2:rgba(38,16,68,.92);
+    --line:rgba(192,132,252,.45); --txt:#ffffff; --muted:#e9d5ff;
+    --violet:#a855f7; --violet2:#7c3aed; --pink:#e879f9; --gold:#fde68a;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;margin:0;color:var(--txt);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(168,85,247,.45), transparent 60%),
+      radial-gradient(800px 500px at 90% 10%, rgba(124,58,237,.40), transparent 60%),
+      radial-gradient(700px 600px at 50% 110%, rgba(232,121,249,.25), transparent 60%),
+      linear-gradient(160deg,#000000 0%,#12041f 45%,#1e0638 75%,#000000 100%);
+    background-attachment:fixed; min-height:100vh; overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:-40%; z-index:-1; pointer-events:none;
+    background:conic-gradient(from 0deg, transparent, rgba(168,85,247,.14), transparent 30%, rgba(232,121,249,.10), transparent 60%, rgba(124,58,237,.14), transparent);
+    animation:spin 26s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes floatIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 18px rgba(168,85,247,.55),0 0 44px rgba(124,58,237,.35)}50%{box-shadow:0 0 30px rgba(232,121,249,.85),0 0 70px rgba(168,85,247,.55)}}
+  @keyframes popIn{0%{opacity:0;transform:scale(.96)}60%{transform:scale(1.015)}100%{opacity:1;transform:scale(1)}}
+  @keyframes spinLoader{to{transform:rotate(360deg)}}
+  @keyframes fillFlash{0%{background:rgba(232,121,249,.55)}100%{background:rgba(10,4,24,.85)}}
+
+  header{
+    position:sticky;top:0;z-index:20;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(59,7,100,.92),rgba(0,0,0,.92));
+    border-bottom:1px solid var(--line); backdrop-filter:blur(10px);
+    box-shadow:0 8px 32px rgba(124,58,237,.35);
+  }
+  header h1{
+    font-size:22px;margin:0;letter-spacing:.3px;
+    background:linear-gradient(90deg,#fff,#e9d5ff,#c084fc,#f0abfc,#fff);
+    background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shine 5s linear infinite;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:8px 12px 40px}
+  .card{
+    background:linear-gradient(155deg,var(--panel2),var(--panel) 55%,rgba(8,2,18,.95));
+    border:1px solid var(--line); border-radius:18px; margin:18px auto; padding:20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.18), inset 0 -18px 34px rgba(124,58,237,.18);
+    animation:floatIn .65s ease both; backdrop-filter:blur(8px);
+  }
+  .card:nth-of-type(2){animation-delay:.08s}.card:nth-of-type(3){animation-delay:.16s}
+  h2,h3{margin:4px 0 10px;color:#fff;text-shadow:0 0 18px rgba(192,132,252,.65)}
+  label{display:block;font-weight:700;margin:14px 0 5px;color:#f5e8ff}
+  input,textarea,select{
+    width:100%;padding:12px 13px;border-radius:11px;font-size:16px;color:#fff;
+    background:rgba(10,4,24,.85); border:1px solid rgba(192,132,252,.55);
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.7); outline:none; transition:.22s;
+  }
+  input::placeholder,textarea::placeholder{color:#cdb8ea}
+  input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(232,121,249,.28),0 0 22px rgba(168,85,247,.55);transform:translateY(-1px)}
+  input.filled{animation:fillFlash 1.1s ease}
+  .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:170px}
+  .btn{
+    border:1px solid rgba(255,255,255,.35);color:#fff;padding:11px 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;
+    background:linear-gradient(135deg,#3b0764,#7c3aed 45%,#a855f7 70%,#581c87);
+    box-shadow:0 8px 24px rgba(124,58,237,.45), inset 0 1px 0 rgba(255,255,255,.45);
+    transition:.22s; text-decoration:none; display:inline-block;
+  }
+  .btn:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.18)}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.55;cursor:wait;transform:none}
+  .btn.yellow{background:linear-gradient(135deg,#713f12,#eab308 45%,#fde68a 60%,#a16207);color:#1a1000}
+  .btn.ghost{background:rgba(255,255,255,.08)}
+  #genBtn{
+    width:100%;padding:17px 20px;font-size:19px;margin-top:16px;border-radius:16px;
+    background:linear-gradient(110deg,#2e1065,#7c3aed,#c026d3,#a855f7,#2e1065);
+    background-size:220% auto; animation:shine 3.2s linear infinite, pulseGlow 2.4s ease-in-out infinite;
+  }
+  .loader{
+    display:none;width:22px;height:22px;border-radius:50%;vertical-align:-5px;margin-right:9px;
+    border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spinLoader .7s linear infinite;
+  }
+  .loading .loader{display:inline-block}
+  .out{
+    background:rgba(5,2,14,.88);border:1px solid rgba(192,132,252,.5);border-radius:12px;
+    padding:13px;white-space:pre-wrap;margin:6px 0 8px;color:#fff;line-height:1.55;
+    box-shadow:inset 0 2px 14px rgba(0,0,0,.75);
+  }
+  .small{font-size:14px;color:var(--muted);line-height:1.55}
+  .status{font-weight:700;color:#f0abfc}
+  .hint{
+    background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(192,38,211,.18));
+    border:1px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.6;color:#fff;
+  }
+  #lock{max-width:440px;margin:70px auto}
+  .hidden{display:none!important}
+  img#preview{max-width:240px;max-height:240px;margin-top:10px;border-radius:14px;border:2px solid var(--violet);box-shadow:0 0 28px rgba(168,85,247,.65);animation:popIn .4s ease}
+  hr{border:0;border-top:1px solid rgba(192,132,252,.35);margin:20px 0}
+  details summary{cursor:pointer;font-weight:800;font-size:17px;color:#fff;padding:4px 0}
+  @media(max-width:600px){header h1{font-size:19px}.card{padding:16px;border-radius:15px}#genBtn{font-size:17px}}
 </style>
 </head>
 <body>
+
 <div id="lock" class="card">
-  <h2>Flipkart Listing Tool</h2>
+  <h2>✨ Flipkart Listing Tool</h2>
   <p class="small" id="lockMsg">Password daaliye.</p>
   <label>Password</label>
-  <input type="password" id="pwInput" autocomplete="current-password">
-  <p><button class="btn" id="unlockBtn">Kholiye</button></p>
+  <input type="password" id="pwInput" autocomplete="current-password" placeholder="Apna password">
+  <p><button class="btn" id="unlockBtn" style="width:100%">🔓 Kholiye</button></p>
   <p class="small">Pehli baar hai to jo password yahan banayenge, wahi aage lagega. Password sirf isi browser mein save hota hai.</p>
 </div>
 
 <div id="app" class="hidden">
 <header>
-  <h1>Flipkart Listing Tool</h1>
+  <h1>✨ Flipkart Listing Tool</h1>
   <div>
-    <a href="https://seller.flipkart.com/" target="_blank" rel="noopener"><button class="btn yellow">Flipkart Seller Login</button></a>
-    <button class="btn grey" id="logoutBtn">Lock</button>
+    <a class="btn yellow" href="https://seller.flipkart.com/" target="_blank" rel="noopener">Flipkart Seller Login</a>
+    <button class="btn ghost" id="logoutBtn">Lock</button>
   </div>
 </header>
 
-<div class="card">
-  <h3>Settings</h3>
-  <label>Google AI (Gemini) API Key — free tier</label>
-  <input type="password" id="apiKey" placeholder="AIza... apni key yahan daaliye">
-  <p class="small">Key sirf isi browser mein save hoti hai, kahin bheji nahi jati (sirf Google ko listing banane ke liye). Key na ho to basic template se listing banegi.</p>
-  <button class="btn grey" id="saveKeyBtn">Key Save Kijiye</button>
-  <button class="btn grey" id="testKeyBtn">Key Test Kijiye</button>
-  <span id="keyStatus" class="small"></span>
-  <hr>
-  <label>Naya Password (badalna ho to)</label>
-  <input type="password" id="newPw">
-  <p><button class="btn grey" id="changePwBtn">Password Badliye</button></p>
-</div>
+<div class="wrap">
 
 <div class="card">
-  <h3>Product ki Jaankari (ek-ek listing)</h3>
-  <label>Product Photo</label>
+  <h3>🚀 Bas Photo ya Naam — Baaki AI Bharega</h3>
+  <div class="hint">1) Product ki <b>photo daaliye</b> ya sirf <b>naam likhiye</b> &nbsp;→&nbsp; 2) <b>Generate</b> dabaiye &nbsp;→&nbsp; 3) Brand, category, color, size, material, price, MRP, features aur poori listing <b>khud bhar jayegi</b>. Kuch edit karna ho to kar lijiye, nahi to seedha aage badhiye.</div>
+
+  <label>📷 Product Photo (photo se AI sab pehchan lega)</label>
   <input type="file" id="photo" accept="image/*">
   <img id="preview" class="hidden" alt="Product photo">
-  <label>Product ka Naam / Kya hai</label>
-  <input id="pName" value="Men Cotton Round Neck T-Shirt">
+
+  <label>🏷️ Product ka Naam / Kya hai</label>
+  <input id="pName" placeholder="Jaise: Men Cotton Round Neck T-Shirt">
+
+  <button class="btn" id="genBtn"><span class="loader"></span><span id="genBtnText">✨ Generate — Sab Kuch Auto Bharo</span></button>
+  <p><span id="genStatus" class="small status"></span></p>
+
   <div class="row">
-    <div><label>Brand</label><input id="pBrand" value="Generic"></div>
-    <div><label>Category</label><input id="pCat" value="Men T-Shirts"></div>
+    <div><label>Brand</label><input id="pBrand" placeholder="AI bharega"></div>
+    <div><label>Category</label><input id="pCat" placeholder="AI bharega"></div>
   </div>
   <div class="row">
-    <div><label>Color</label><input id="pColor" value="Blue"></div>
-    <div><label>Size</label><input id="pSize" value="M, L, XL"></div>
-    <div><label>Material</label><input id="pMat" value="Cotton"></div>
+    <div><label>Color</label><input id="pColor" placeholder="AI bharega"></div>
+    <div><label>Size</label><input id="pSize" placeholder="AI bharega"></div>
+    <div><label>Material</label><input id="pMat" placeholder="AI bharega"></div>
   </div>
   <div class="row">
-    <div><label>Selling Price (₹)</label><input id="pPrice" type="number" value="499"></div>
-    <div><label>MRP (₹)</label><input id="pMrp" type="number" value="999"></div>
+    <div><label>Selling Price (₹)</label><input id="pPrice" type="number" placeholder="AI suggestion"></div>
+    <div><label>MRP (₹)</label><input id="pMrp" type="number" placeholder="AI suggestion"></div>
     <div><label>Stock</label><input id="pStock" type="number" value="50"></div>
   </div>
   <label>Khaas Baatein (features)</label>
-  <textarea id="pFeat" rows="3">Soft breathable cotton, comfortable fit, daily wear ke liye best, machine washable</textarea>
-  <p><button class="btn green" id="genBtn">Listing Banaiye</button> <span id="genStatus" class="small"></span></p>
+  <textarea id="pFeat" rows="3" placeholder="AI bharega — aap chaaho to badal sakte ho"></textarea>
+  <p class="small">Price/MRP AI ka suggestion hai, apne hisaab se badal lijiye. Sab fields editable hain.</p>
 </div>
 
 <div class="card hidden" id="resultCard">
-  <h3>Taiyaar Listing</h3>
+  <h3>🎉 Taiyaar Listing</h3>
   <div id="outputs"></div>
   <p>
     <button class="btn" id="copyJsonBtn">Extension ke liye JSON Copy Kijiye</button>
-    <button class="btn grey" id="downloadJsonBtn">JSON Download</button>
+    <button class="btn ghost" id="downloadJsonBtn">JSON Download</button>
   </p>
-  <p class="small">Phir Flipkart Seller Login karke listing page kholiye, extension ka peela "Auto Fill Listing" button dabaiye — form auto-fill ho jayega. Photo khud lagaiye, phir Submit aapke haath mein hai.</p>
+  <p class="small">Phir Flipkart Seller Login karke listing page kholiye, extension ka "Auto Fill Listing" button dabaiye — form auto-fill ho jayega. Photo khud lagaiye, phir Submit aapke haath mein hai.</p>
+</div>
+
+<div class="card">
+  <details id="settingsBox">
+    <summary>⚙️ Settings — Google AI Key aur Password</summary>
+    <label>Google AI (Gemini) API Key — free tier</label>
+    <input type="password" id="apiKey" placeholder="AIza... apni key yahan daaliye">
+    <p class="small">Yahi key photo/naam dekhkar saari jaankari auto bharti hai. Key sirf isi browser mein save hoti hai, sirf Google ko bheji jati hai. Key na ho to Generate basic template se bharega.</p>
+    <button class="btn ghost" id="saveKeyBtn">Key Save Kijiye</button>
+    <button class="btn ghost" id="testKeyBtn">Key Test Kijiye</button>
+    <span id="keyStatus" class="small status"></span>
+    <hr>
+    <label>Naya Password (badalna ho to)</label>
+    <input type="password" id="newPw">
+    <p><button class="btn ghost" id="changePwBtn">Password Badliye</button></p>
+  </details>
+</div>
+
 </div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-let listing=null;
+let listing=null, photoData=null; // {mime, base64}
 
 // --- Password (client-side lock) ---
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -107,6 +203,7 @@ async function unlock(){
   else if(saved!==h){$('lockMsg').textContent='Galat password hai.';return;}
   $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
   $('apiKey').value=localStorage.getItem('flt_key')||'';
+  if(!$('apiKey').value)$('settingsBox').open=true;
 }
 $('unlockBtn').onclick=unlock;
 $('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
@@ -115,67 +212,121 @@ $('logoutBtn').onclick=()=>location.reload();
 $('changePwBtn').onclick=async()=>{const p=$('newPw').value;if(p.length<4){alert('Password kam se kam 4 akshar ka rakhiye.');return;}localStorage.setItem('flt_pw',await hash(p));$('newPw').value='';alert('Password badal gaya.');};
 
 // --- API key ---
-$('saveKeyBtn').onclick=()=>{localStorage.setItem('flt_key',$('apiKey').value.trim());$('keyStatus').textContent='Key save ho gayi.';};
+$('saveKeyBtn').onclick=()=>{localStorage.setItem('flt_key',$('apiKey').value.trim());$('keyStatus').textContent='Key save ho gayi ✓';};
 $('testKeyBtn').onclick=async()=>{
   const key=$('apiKey').value.trim(); if(!key){$('keyStatus').textContent='Pehle key daaliye.';return;}
   $('keyStatus').textContent='Test ho raha hai...';
-  try{await gemini(key,'Sirf "OK" likhiye.');$('keyStatus').textContent='Key kaam kar rahi hai ✓';}
+  try{await gemini(key,[{text:'Sirf "OK" likhiye.'}]);$('keyStatus').textContent='Key kaam kar rahi hai ✓';}
   catch(e){$('keyStatus').textContent='Key kaam nahi ki: '+e.message;}
 };
-async function gemini(key,prompt){
+async function gemini(key,parts){
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-  if(!r.ok)throw new Error('HTTP '+r.status);
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
+  if(!r.ok){let m='HTTP '+r.status;try{const d=await r.json();m=d.error&&d.error.message?d.error.message:m;}catch(_){}throw new Error(m);}
   const d=await r.json();
-  return d.candidates[0].content.parts.map(p=>p.text).join('');
+  return d.candidates[0].content.parts.map(p=>p.text||'').join('');
 }
 
-// --- Photo preview ---
-$('photo').onchange=e=>{const f=e.target.files[0];if(f){$('preview').src=URL.createObjectURL(f);$('preview').classList.remove('hidden');}};
+// --- Photo ---
+$('photo').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  $('preview').src=URL.createObjectURL(f); $('preview').classList.remove('hidden');
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const s=String(rd.result);
+    photoData={mime:f.type||'image/jpeg', base64:s.split(',')[1]};
+    $('genStatus').textContent='Photo lag gayi ✓ Ab Generate dabaiye — baaki sab AI bharega.';
+  };
+  rd.readAsDataURL(f);
+};
 
-// --- Listing generation ---
+// --- Fill helpers ---
+function setField(id,val){
+  if(val===undefined||val===null||String(val).trim()==='')return;
+  const el=$(id); el.value=val;
+  el.classList.remove('filled'); void el.offsetWidth; el.classList.add('filled');
+}
+function applyProduct(p){
+  setField('pName',p.name); setField('pBrand',p.brand); setField('pCat',p.category);
+  setField('pColor',p.color); setField('pSize',p.size); setField('pMat',p.material);
+  setField('pPrice',p.selling_price); setField('pMrp',p.mrp);
+  if(p.stock)setField('pStock',p.stock);
+  setField('pFeat',Array.isArray(p.features)?p.features.join(', '):p.features);
+}
+function currentValues(){
+  return {name:$('pName').value,brand:$('pBrand').value,category:$('pCat').value,color:$('pColor').value,
+    size:$('pSize').value,material:$('pMat').value,price:+$('pPrice').value||0,mrp:+$('pMrp').value||0,
+    stock:$('pStock').value,features:$('pFeat').value};
+}
 function templateListing(v){
   const off=v.mrp>v.price?Math.round((1-v.price/v.mrp)*100):0;
   return {
-    title:`${v.brand} ${v.name} - ${v.color} | ${v.material} | Size ${v.size}`,
-    highlights:v.features.split(',').map(s=>s.trim()).filter(Boolean).join('\n'),
-    description:`${v.brand} ka ${v.name} (${v.color}) roz ke istemal ke liye behtareen hai. Material: ${v.material}. Size uplabdh: ${v.size}. ${v.features}. Abhi ₹${v.price} mein, MRP ₹${v.mrp} (${off}% off).`,
+    title:`${v.brand||'Generic'} ${v.name} - ${v.color} | ${v.material} | Size ${v.size}`.trim(),
+    highlights:String(v.features||'').split(',').map(s=>s.trim()).filter(Boolean).join('\n'),
+    description:`${v.brand||'Generic'} ka ${v.name} (${v.color}) roz ke istemal ke liye behtareen hai. Material: ${v.material}. Size uplabdh: ${v.size}. ${v.features}. Abhi ₹${v.price} mein, MRP ₹${v.mrp} (${off}% off).`,
     specifications:`Brand: ${v.brand}\nCategory: ${v.category}\nColor: ${v.color}\nSize: ${v.size}\nMaterial: ${v.material}\nStock: ${v.stock}`,
-    keywords:`${v.name.toLowerCase()}, ${v.category.toLowerCase()}, ${v.color.toLowerCase()} ${v.name.toLowerCase()}, buy online india`,
+    keywords:`${String(v.name).toLowerCase()}, ${String(v.category).toLowerCase()}, buy online india`,
     price:String(v.price), mrp:String(v.mrp)
   };
 }
+
+// --- GENERATE: photo/name -> sab auto ---
 $('genBtn').onclick=async()=>{
-  const v={name:$('pName').value,brand:$('pBrand').value,category:$('pCat').value,color:$('pColor').value,
-    size:$('pSize').value,material:$('pMat').value,price:+$('pPrice').value,mrp:+$('pMrp').value,
-    stock:$('pStock').value,features:$('pFeat').value};
-  const key=($('apiKey').value||'').trim();
-  $('genStatus').textContent='Listing ban rahi hai...';
-  if(key){
-    try{
-      const prompt=`Flipkart seller listing banaiye is product ke liye. Sirf JSON dijiye, koi extra text nahi. Keys: title (SEO friendly, 120 char ke andar), highlights (har line mein ek point), description (150-200 shabd), specifications (har line "Naam: Value"), keywords (comma se alag search keywords). Product: ${JSON.stringify(v)}`;
-      const txt=await gemini(key,prompt);
-      const parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
-      listing={...parsed,price:String(v.price),mrp:String(v.mrp)};
-      $('genStatus').textContent='Google AI se listing ban gayi ✓';
-    }catch(e){
-      listing=templateListing(v);
-      $('genStatus').textContent='AI key se nahi bana ('+e.message+'), basic template se bana diya hai.';
+  const name=$('pName').value.trim();
+  if(!photoData && !name){$('genStatus').textContent='Pehle photo daaliye ya product ka naam likhiye, phir Generate dabaiye.';$('pName').focus();return;}
+  const key=($('apiKey').value||localStorage.getItem('flt_key')||'').trim();
+  const btn=$('genBtn'); btn.disabled=true; btn.classList.add('loading');
+  $('genBtnText').textContent='AI bhar raha hai...';
+  try{
+    if(key){
+      $('genStatus').textContent=photoData?'AI photo dekhkar sab bhar raha hai...':'AI naam se sab bhar raha hai...';
+      const prompt=`Aap Flipkart seller listing expert hain. ${photoData?'Di gayi product photo ko dhyaan se dekhkar':'Product naam se'} saari jaankari bhariye aur poori listing banaiye.
+${name?'Product naam (user ne likha): '+name:''}
+Sirf JSON dijiye, koi extra text/markdown nahi. Keys:
+"name" (sahi product naam), "brand" (photo mein brand dikhe to wahi, nahi to "Generic"), "category" (Flipkart category jaise "Men T-Shirts"), "color", "size" (jaise "M, L, XL" ya product ke hisaab se), "material", "selling_price" (number, India market ke hisaab se sahi daam ₹ mein), "mrp" (number, selling price se zyada), "stock" (number, 50), "features" (comma se alag khaas baatein),
+"title" (SEO friendly Flipkart title, 120 char ke andar), "highlights" (har line mein ek point), "description" (150-200 shabd, bechne wali bhasha), "specifications" (har line "Naam: Value"), "keywords" (comma se alag search keywords).`;
+      const parts=[{text:prompt}];
+      if(photoData)parts.push({inline_data:{mime_type:photoData.mime,data:photoData.base64}});
+      const txt=await gemini(key,parts);
+      const p=JSON.parse(txt.replace(/```json|```/g,'').trim());
+      applyProduct(p);
+      listing={title:p.title,highlights:p.highlights,description:p.description,
+        specifications:p.specifications,keywords:p.keywords,
+        price:String(p.selling_price||$('pPrice').value),mrp:String(p.mrp||$('pMrp').value)};
+      $('genStatus').textContent='✨ Ho gaya! Sab kuch AI ne bhar diya. Edit karna ho to kar lijiye, nahi to JSON copy karke extension se auto-fill kijiye.';
+    }else{
+      // Bina key: naam se basic bharo + settings kholo
+      if(name){
+        applyProduct({name,brand:$('pBrand').value||'Generic',category:$('pCat').value||'General',
+          color:$('pColor').value||'Multicolor',size:$('pSize').value||'Standard',
+          material:$('pMat').value||'Premium Quality',selling_price:$('pPrice').value||499,
+          mrp:$('pMrp').value||999,stock:50,
+          features:$('pFeat').value||'Premium quality, value for money, daily use ke liye best'});
+      }
+      listing=templateListing(currentValues());
+      $('settingsBox').open=true;
+      $('genStatus').textContent='⚠️ Google AI key nahi hai, isliye basic template se bhara hai. Photo se auto-bharne ke liye neeche Settings mein apni free API key daaliye, phir Generate dabaiye.';
+      $('settingsBox').scrollIntoView({behavior:'smooth'});
     }
-  }else{
-    listing=templateListing(v);
-    $('genStatus').textContent='Bina key ke basic template se listing bani hai.';
+    showListing();
+  }catch(e){
+    listing=templateListing(currentValues());
+    showListing();
+    $('genStatus').textContent='AI se nahi bana ('+e.message+'). Basic template se listing bana di hai — key aur internet check karke dobara Generate dabaiye.';
+  }finally{
+    btn.disabled=false; btn.classList.remove('loading');
+    $('genBtnText').textContent='✨ Generate — Sab Kuch Auto Bharo';
   }
-  showListing();
 };
 function showListing(){
   const labels={title:'Title',highlights:'Highlights',description:'Description',specifications:'Specifications',keywords:'Keywords',price:'Selling Price (₹)',mrp:'MRP (₹)'};
   $('outputs').innerHTML=Object.keys(labels).map(k=>
-    `<label>${labels[k]}</label><div class="out" id="out_${k}"></div><button class="btn grey" data-copy="${k}">Copy</button>`).join('');
+    `<label>${labels[k]}</label><div class="out" id="out_${k}"></div><button class="btn ghost" data-copy="${k}">📋 Copy</button>`).join('');
   Object.keys(labels).forEach(k=>{$('out_'+k).textContent=listing[k]||'';});
-  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(listing[b.dataset.copy]||''));
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(listing[b.dataset.copy]||'');b.textContent='✓ Copy ho gaya';setTimeout(()=>b.textContent='📋 Copy',1500);});
   $('resultCard').classList.remove('hidden');
   localStorage.setItem('flt_last_listing',JSON.stringify(listing));
+  $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('copyJsonBtn').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(listing));alert('JSON copy ho gaya. Extension popup mein "Clipboard se JSON lo" dabaiye.');};
 $('downloadJsonBtn').onclick=()=>{
