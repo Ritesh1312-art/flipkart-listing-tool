@@ -220,7 +220,7 @@ $('testKeyBtn').onclick=async()=>{
   catch(e){$('keyStatus').textContent='Key kaam nahi ki: '+e.message;}
 };
 async function gemini(key,parts){
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(key),
     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
   if(!r.ok){let m='HTTP '+r.status;try{const d=await r.json();m=d.error&&d.error.message?d.error.message:m;}catch(_){}throw new Error(m);}
   const d=await r.json();
