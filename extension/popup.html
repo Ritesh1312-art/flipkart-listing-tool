@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<title>Flipkart Listing Auto Fill</title>
+<title>Flipkart Listing Auto Fill v2.0.0</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -80,31 +80,26 @@
     background: linear-gradient(135deg, #713f12, #eab308 45%, #fde68a 60%, #a16207);
     color: #1a1000;
   }
-  #saveBtn {
-    background: linear-gradient(135deg, #3b0764, #7c3aed 45%, #a855f7 70%, #581c87);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 18px rgba(124,58,237,.45);
-  }
   #status {
     font-size: 12.5px; line-height: 1.5; margin-top: 12px; min-height: 18px;
     color: #f5e8ff; background: rgba(124,58,237,.18);
     border: 1px solid rgba(168,85,247,.35); border-radius: 9px; padding: 8px 10px;
   }
   #status:empty { display: none; }
+  .ver{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;color:#1a1000;background:linear-gradient(135deg,#fde68a,#eab308)}
+  details summary{cursor:pointer;font-weight:700;font-size:13px;color:#f0abfc;padding:4px 0}
   .note { font-size: 11.5px; color: #cdb8ea; margin-top: 10px; text-align: center; }
 </style>
 </head>
 <body>
 <div class="wrap">
-<h2>⚡ Flipkart Listing Auto Fill</h2>
-<p>Listing data yahan bhariye ya JSON paste kijiye, phir Seller Hub ke listing page par "Auto Fill" dabaiye. Submit aap khud karenge.</p>
+<h2>⚡ Flipkart Listing Auto Fill <span class="ver">v2.0.0</span></h2>
+<p>Tool mein <b>Generate</b> dabate hi listing yahan khud aa jati hai — copy-paste nahi hai. Seller Hub ke listing page par bas <b>Auto Fill</b> dabaiye. Submit aap khud karenge.</p>
 
-<div class="card">
-<label>Listing JSON (tool se copy karke paste karein)</label>
-<textarea id="jsonInput" placeholder='{"title":"...","highlights":"...","description":"...","specifications":"...","keywords":"...","price":"499","mrp":"999"}'></textarea>
-<button id="clipBtn" type="button">📋 Clipboard se JSON lo</button>
-</div>
+<button id="fillBtn" type="button">✨ Is page par Auto Fill karo</button>
+<div id="status"></div>
 
-<div class="card">
+<div class="card" style="margin-top:12px">
 <label>Title</label><input id="title">
 <label>Highlights (har line ek point)</label><textarea id="highlights"></textarea>
 <label>Description</label><textarea id="description"></textarea>
@@ -114,11 +109,18 @@
   <div><label>Selling Price (₹)</label><input id="price" inputmode="numeric"></div>
   <div><label>MRP (₹)</label><input id="mrp" inputmode="numeric"></div>
 </div>
-<button id="saveBtn" type="button">💾 Save karo</button>
+<p class="note" style="text-align:left">Jo bhi badlenge, khud save ho jayega.</p>
 </div>
 
-<button id="fillBtn" type="button">✨ Is page par Auto Fill karo</button>
-<div id="status"></div>
+<div class="card">
+<details>
+<summary>Backup: JSON paste / clipboard (tool se listing na aaye tab)</summary>
+<label>Listing JSON paste karein</label>
+<textarea id="jsonInput" placeholder='{"title":"...","highlights":"...","description":"...","specifications":"...","keywords":"...","price":"499","mrp":"999"}'></textarea>
+<button id="clipBtn" type="button">📋 Clipboard se JSON lo</button>
+</details>
+</div>
+
 <div class="note">Photo khud lagani hogi · Extension kabhi auto-submit nahi karta</div>
 </div>
 <script src="popup.js"></script>

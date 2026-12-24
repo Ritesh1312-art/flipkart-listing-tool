@@ -1,51 +1,34 @@
-# Flipkart Listing Tool + Auto-Fill Extension
+# Flipkart Listing Tool v4.0 + Auto-Fill Extension v2.0.0
 
-Ek-ek Flipkart listing banane ka tool. Product ki jaankari bhariye, Google AI (Gemini) free-tier key se title, highlights, description, specifications aur keywords taiyaar milenge. Phir Chrome extension Flipkart Seller Hub ke form ko auto-fill kar deta hai — aapke haath mein bas **Submit** rehta hai.
+Ek-ek Flipkart listing banane ka tool. Photo ya naam daaliye, Google AI (Gemini 3.8) free-tier key se poori listing taiyaar milti hai aur **khud extension mein chali jati hai** — copy-paste nahi hai. Phir Chrome extension Flipkart Seller Hub ke form ko auto-fill kar deta hai. Aapke haath mein bas **Submit** rehta hai.
+
+Tool live hai: https://ritesh1312-art.github.io/flipkart-listing-tool/
 
 Flipkart ki API nahi hai, isliye listing auto-post nahi hoti. Photo bhi khud lagani hoti hai (browser security ki wajah se extension photo upload nahi kar sakta).
 
-## Files
+## Pehli baar setup (sirf ek baar)
 
-- `index.html` — web tool (password protected, password change, Google AI API key field, Flipkart Seller Login button, listing generator, copy buttons, extension ke liye JSON export)
-- `extension/` — Chrome extension (Manifest V3) jo seller.flipkart.com par form auto-fill karta hai
+1. Tool kholiye, apna password banaiye (ek baar kholne par is tab mein dobara nahi lagega)
+2. **⚙️ Settings — Google AI Key aur Password** kholkar apni Google AI key daaliye — daalte hi khud save ho jati hai. Free key: https://aistudio.google.com/apikey
+3. Extension lagana: zip extract kijiye → Chrome mein `chrome://extensions` → **Developer mode** ON → **Load unpacked** → extract kiya hua folder select kijiye. Popup mein **v2.0.0** dikhna chahiye.
 
-## GitHub Pages par publish kaise karein (URL banane ke liye)
+## Har listing — bas 3 step
 
-1. GitHub par is repo ko kholiye: **Settings** tab par jaiye
-2. Left side mein **Pages** par click kijiye
-3. "Build and deployment" mein Source: **Deploy from a branch** chuniye
-4. Branch: **main**, folder: **/ (root)** chuniye, **Save** dabaiye
-5. 1-2 minute mein URL ban jayega, kuch is tarah ka:
-   `https://<aapka-username>.github.io/flipkart-listing-tool/`
-6. Ye URL kisi ko bhi bhej sakte hain. Tool khulne par pehli baar password banana hoga.
+1. Tool mein **photo daaliye** ya **naam likhiye**, phir **✨ Generate — Sab Kuch Auto Bharo** dabaiye. Listing taiyaar hokar khud extension mein chali jayegi ("✓ Extension mein bhej diya" dikhega). Edit karna ho to kar lijiye, edits bhi khud extension mein update ho jate hain.
+2. **🛒 Flipkart Seller Hub Kholo** dabaiye, login karke nayi listing ka page kholiye, category chuniye.
+3. Page par purple **⚡ Auto Fill Listing** button dabaiye — title, highlights, description, specifications, keywords, price, MRP auto-fill ho jayega. Photo khud lagaiye, check karke **Submit** dabaiye.
+
+Extension kabhi khud submit nahi karta. Price/MRP kabhi alag step par hote hain, wahan jaakar dobara **⚡ Auto Fill Listing** dabaiye. Category ke khaas attributes haath se bharne pad sakte hain.
+
+## Agar kuch atke
+
+- **"Extension nahi mila"** aaye to naya v2.0.0 extension lagaya hai ya nahi check kijiye. Backup: Generate par JSON khud copy ho jata hai — extension popup mein **📋 Clipboard se JSON lo** dabaiye.
+- **Key error** aaye to tool wajah saaf batata hai (key galat / quota khatm / server busy) aur Google ka exact message bhi dikhata hai.
+- Key na ho to Generate basic template se bharega.
 
 Dhyaan dein: password aur API key sirf usi browser mein save hote hain jisme tool khulta hai (localStorage). Code mein koi secret nahi hai.
 
-## Tool ka istemal
+## Files
 
-1. Tool ka URL kholiye, pehli baar apna password banaiye (Settings se kabhi bhi badal sakte hain)
-2. Settings mein apni Google AI API key daaliye aur "Key Test Kijiye" se check kijiye
-   - Free key yahan se milti hai: https://aistudio.google.com/apikey
-   - Key na ho to basic template se listing ban jayegi
-3. Product ki photo daaliye ya sirf naam likhiye
-4. **Generate — Sab Kuch Auto Bharo** dabaiye — brand, category, color, size, material, price, MRP, features aur title, highlights, description, specifications, keywords sab auto bhar jayega. Edit karna ho to kar lijiye
-5. **Extension ke liye JSON Copy Kijiye** dabaiye
-
-## Extension install kaise karein (ek baar)
-
-1. Is repo ko download kijiye (Code → Download ZIP) aur extract kijiye
-2. Chrome mein `chrome://extensions` kholiye
-3. Upar right mein **Developer mode** ON kijiye
-4. **Load unpacked** dabakar `extension` folder select kijiye
-
-## Har listing ka process
-
-1. Tool se listing banakar JSON copy kijiye (upar wale steps)
-2. Extension icon par click karke **Clipboard se JSON lo** dabaiye, listing save ho jayegi
-3. Tool ke **Flipkart Seller Login** button se seller panel mein login kijiye
-4. Nayi listing ka page kholiye, category chuniye
-5. Page par purple **Auto Fill Listing** button dabaiye — title, highlights, description, specifications, keywords, price, MRP auto-fill ho jayega
-6. Product ki photo khud lagaiye
-7. Sab check karke **Submit** dabaiye — bas yahi aapka kaam hai
-
-Extension kabhi khud submit nahi karta. Price/MRP kabhi alag step par hote hain, wahan jaakar dobara Auto Fill dabaiye. Category ke khaas attributes haath se bharne pad sakte hain.
+- `index.html` — web tool v4.0 (password lock, Google AI key auto-save, Generate, extension bridge)
+- `extension/` — Chrome extension v2.0.0 (Manifest V3): `bridge.js` tool se listing leta hai, `content.js` seller.flipkart.com par auto-fill karta hai, popup mein ek **✨ Is page par Auto Fill karo** button hai

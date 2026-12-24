@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flipkart Listing Tool</title>
+<title>Flipkart Listing Tool v4.0</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
 <style>
   *{box-sizing:border-box}
@@ -47,6 +47,11 @@
     background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
     animation:shine 5s linear infinite;
   }
+  .ver{
+    display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:999px;
+    font-size:13px;font-weight:800;color:#1a1000;
+    background:linear-gradient(135deg,#fde68a,#eab308);box-shadow:0 0 14px rgba(234,179,8,.6);
+  }
   .wrap{max-width:900px;margin:0 auto;padding:8px 12px 40px}
   .card{
     background:linear-gradient(155deg,var(--panel2),var(--panel) 55%,rgba(8,2,18,.95));
@@ -64,7 +69,7 @@
   }
   input::placeholder,textarea::placeholder{color:#cdb8ea}
   input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(232,121,249,.28),0 0 22px rgba(168,85,247,.55);transform:translateY(-1px)}
-  input.filled{animation:fillFlash 1.1s ease}
+  input.filled,textarea.filled{animation:fillFlash 1.1s ease}
   .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:170px}
   .btn{
     border:1px solid rgba(255,255,255,.35);color:#fff;padding:11px 18px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;
@@ -77,21 +82,23 @@
   .btn:disabled{opacity:.55;cursor:wait;transform:none}
   .btn.yellow{background:linear-gradient(135deg,#713f12,#eab308 45%,#fde68a 60%,#a16207);color:#1a1000}
   .btn.ghost{background:rgba(255,255,255,.08)}
+  #genBtn,#sellerBtn{
+    width:100%;padding:17px 20px;font-size:19px;margin-top:16px;border-radius:16px;text-align:center;
+  }
   #genBtn{
-    width:100%;padding:17px 20px;font-size:19px;margin-top:16px;border-radius:16px;
     background:linear-gradient(110deg,#2e1065,#7c3aed,#c026d3,#a855f7,#2e1065);
     background-size:220% auto; animation:shine 3.2s linear infinite, pulseGlow 2.4s ease-in-out infinite;
+  }
+  #sellerBtn{
+    background:linear-gradient(110deg,#713f12,#eab308,#fde68a,#eab308,#713f12);
+    background-size:220% auto; color:#1a1000; animation:shine 3.2s linear infinite, pulseGlow 2.4s ease-in-out infinite;
   }
   .loader{
     display:none;width:22px;height:22px;border-radius:50%;vertical-align:-5px;margin-right:9px;
     border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spinLoader .7s linear infinite;
   }
   .loading .loader{display:inline-block}
-  .out{
-    background:rgba(5,2,14,.88);border:1px solid rgba(192,132,252,.5);border-radius:12px;
-    padding:13px;white-space:pre-wrap;margin:6px 0 8px;color:#fff;line-height:1.55;
-    box-shadow:inset 0 2px 14px rgba(0,0,0,.75);
-  }
+  textarea.out{line-height:1.55;resize:vertical}
   .small{font-size:14px;color:var(--muted);line-height:1.55}
   .status{font-weight:700;color:#f0abfc}
   .hint{
@@ -103,23 +110,23 @@
   img#preview{max-width:240px;max-height:240px;margin-top:10px;border-radius:14px;border:2px solid var(--violet);box-shadow:0 0 28px rgba(168,85,247,.65);animation:popIn .4s ease}
   hr{border:0;border-top:1px solid rgba(192,132,252,.35);margin:20px 0}
   details summary{cursor:pointer;font-weight:800;font-size:17px;color:#fff;padding:4px 0}
-  @media(max-width:600px){header h1{font-size:19px}.card{padding:16px;border-radius:15px}#genBtn{font-size:17px}}
+  @media(max-width:600px){header h1{font-size:19px}.card{padding:16px;border-radius:15px}#genBtn,#sellerBtn{font-size:17px}}
 </style>
 </head>
 <body>
 
 <div id="lock" class="card">
-  <h2>✨ Flipkart Listing Tool</h2>
+  <h2>✨ Flipkart Listing Tool <span class="ver">v4.0</span></h2>
   <p class="small" id="lockMsg">Password daaliye.</p>
   <label>Password</label>
   <input type="password" id="pwInput" autocomplete="current-password" placeholder="Apna password">
   <p><button class="btn" id="unlockBtn" style="width:100%">🔓 Kholiye</button></p>
-  <p class="small">Pehli baar hai to jo password yahan banayenge, wahi aage lagega. Password sirf isi browser mein save hota hai.</p>
+  <p class="small">Pehli baar hai to jo password yahan banayenge, wahi aage lagega. Ek baar kholne par is tab mein dobara password nahi lagega. Password sirf isi browser mein save hota hai.</p>
 </div>
 
 <div id="app" class="hidden">
 <header>
-  <h1>✨ Flipkart Listing Tool</h1>
+  <h1>✨ Flipkart Listing Tool <span class="ver">v4.0</span></h1>
   <div>
     <a class="btn yellow" href="https://seller.flipkart.com/" target="_blank" rel="noopener">Flipkart Seller Login</a>
     <button class="btn ghost" id="logoutBtn">Lock</button>
@@ -130,7 +137,7 @@
 
 <div class="card">
   <h3>🚀 Bas Photo ya Naam — Baaki AI Bharega</h3>
-  <div class="hint">1) Product ki <b>photo daaliye</b> ya sirf <b>naam likhiye</b> &nbsp;→&nbsp; 2) <b>Generate</b> dabaiye &nbsp;→&nbsp; 3) Brand, category, color, size, material, price, MRP, features aur poori listing <b>khud bhar jayegi</b>. Kuch edit karna ho to kar lijiye, nahi to seedha aage badhiye.</div>
+  <div class="hint">1) Product ki <b>photo daaliye</b> ya sirf <b>naam likhiye</b> &nbsp;→&nbsp; 2) <b>Generate</b> dabaiye &nbsp;→&nbsp; 3) Listing <b>khud extension mein chali jayegi</b>, phir <b>Flipkart Seller Hub Kholo</b> dabakar wahan <b>Auto Fill Listing</b> dabaiye. Bas <b>Submit</b> aapka hai.</div>
 
   <label>📷 Product Photo (photo se AI sab pehchan lega)</label>
   <input type="file" id="photo" accept="image/*">
@@ -158,26 +165,31 @@
   </div>
   <label>Khaas Baatein (features)</label>
   <textarea id="pFeat" rows="3" placeholder="AI bharega — aap chaaho to badal sakte ho"></textarea>
-  <p class="small">Price/MRP AI ka suggestion hai, apne hisaab se badal lijiye. Sab fields editable hain.</p>
+  <p class="small">Price/MRP AI ka suggestion hai, apne hisaab se badal lijiye. Sab fields editable hain — jo bhi badlenge, wo extension mein khud update ho jayega.</p>
 </div>
 
 <div class="card hidden" id="resultCard">
   <h3>🎉 Taiyaar Listing</h3>
+  <p><span id="bridgeStatus" class="small status"></span></p>
+  <a class="btn" id="sellerBtn" href="https://seller.flipkart.com/" target="_blank" rel="noopener">🛒 Flipkart Seller Hub Kholo</a>
+  <p class="small">Seller Hub mein nayi listing ka page kholiye, phir page par dikhne wala purple <b>⚡ Auto Fill Listing</b> button dabaiye — form auto-fill ho jayega. Photo khud lagaiye, check karke <b>Submit</b> aap dabaiye.</p>
   <div id="outputs"></div>
-  <p>
-    <button class="btn" id="copyJsonBtn">Extension ke liye JSON Copy Kijiye</button>
-    <button class="btn ghost" id="downloadJsonBtn">JSON Download</button>
-  </p>
-  <p class="small">Phir Flipkart Seller Login karke listing page kholiye, extension ka "Auto Fill Listing" button dabaiye — form auto-fill ho jayega. Photo khud lagaiye, phir Submit aapke haath mein hai.</p>
+  <details>
+    <summary>Backup: JSON copy / download (extension na mile tab)</summary>
+    <p>
+      <button class="btn ghost" id="copyJsonBtn">Extension ke liye JSON Copy Kijiye</button>
+      <button class="btn ghost" id="downloadJsonBtn">JSON Download</button>
+    </p>
+    <p class="small">Generate par JSON khud copy bhi ho jata hai. Extension popup mein "Clipboard se JSON lo" dabane se listing lag jayegi.</p>
+  </details>
 </div>
 
 <div class="card">
   <details id="settingsBox">
     <summary>⚙️ Settings — Google AI Key aur Password</summary>
     <label>Google AI (Gemini) API Key — free tier</label>
-    <input type="password" id="apiKey" placeholder="AIza... apni key yahan daaliye">
-    <p class="small">Yahi key photo/naam dekhkar saari jaankari auto bharti hai. Key sirf isi browser mein save hoti hai, sirf Google ko bheji jati hai. Key na ho to Generate basic template se bharega.</p>
-    <button class="btn ghost" id="saveKeyBtn">Key Save Kijiye</button>
+    <input type="password" id="apiKey" placeholder="AQ. ya AIza... apni Google AI key daaliye">
+    <p class="small">Key daalte hi <b>khud save</b> ho jati hai, alag se Save dabane ki zaroorat nahi. Yahi key (Gemini 3.8) photo/naam dekhkar saari jaankari auto bharti hai. Key sirf isi browser mein save hoti hai, sirf Google ko bheji jati hai. Key na ho to Generate basic template se bharega.</p>
     <button class="btn ghost" id="testKeyBtn">Key Test Kijiye</button>
     <span id="keyStatus" class="small status"></span>
     <hr>
@@ -193,39 +205,148 @@
 <script>
 const $=id=>document.getElementById(id);
 let listing=null, photoData=null; // {mime, base64}
+let bridgeReady=false, bridgeAckTimer=null;
 
-// --- Password (client-side lock) ---
+// === GEMINI-CORE-START ===
+// Gemini API core — unit test isi block ko Node mein chalata hai.
+const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-2.5-flash-lite'];
+const GEMINI_FALLBACK_STATUS=[404,429,503];
+
+function buildGeminiRequest(model,parts,opts){
+  opts=opts||{};
+  const generationConfig={maxOutputTokens:opts.json?2048:256};
+  if(opts.json)generationConfig.responseMimeType='application/json';
+  if(/^gemini-3\./.test(model))generationConfig.thinkingConfig={thinkingLevel:'low'};
+  return {
+    url:'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
+    body:{contents:[{parts:parts}],generationConfig:generationConfig}
+  };
+}
+
+function mapGeminiError(status,googleMsg,model){
+  const g=googleMsg?' (Google ka message: "'+googleMsg+'")':'';
+  const keyProblem=/api key|api_key|invalid.*key|key.*invalid|permission|unauthenticated/i.test(googleMsg||'');
+  if(status===400&&keyProblem)return 'API key galat hai (400). Settings mein sahi Google AI key daaliye.'+g;
+  if(status===400)return 'Request Google ko samajh nahi aaya (400). Photo/naam badalkar dobara Generate dabaiye.'+g;
+  if(status===401||status===403)return 'API key kaam nahi kar rahi (HTTP '+status+'). Key galat hai ya is key par Gemini ki permission nahi hai. Settings mein key check kijiye.'+g;
+  if(status===404)return 'Model "'+model+'" nahi mila (404) aur baaki model bhi nahi chale. Thodi der baad dobara try kijiye.'+g;
+  if(status===429)return 'Free quota khatm ho gaya (429). Kuch der baad ya kal dobara Generate dabaiye, ya dusri key daaliye.'+g;
+  if(status===503)return 'Google ka server abhi busy hai (503) aur baaki model bhi busy hain. 1-2 minute baad dobara Generate dabaiye.'+g;
+  return 'Google se error aaya (HTTP '+status+'). Dobara Generate dabaiye.'+g;
+}
+
+function parseGeminiText(data){
+  const block=data&&data.promptFeedback&&data.promptFeedback.blockReason;
+  if(block)throw new Error('Google ne is photo/naam ko rok diya ('+block+'). Dusri photo ya naam badalkar try kijiye.');
+  const c=data&&data.candidates&&data.candidates[0];
+  const parts=(c&&c.content&&c.content.parts)||[];
+  const text=parts.filter(p=>p&&!p.thought).map(p=>p.text||'').join('').trim();
+  if(!text){
+    const why=c&&c.finishReason?' (finishReason: '+c.finishReason+')':'';
+    throw new Error('AI ne khaali jawab diya'+why+'. Dobara Generate dabaiye.');
+  }
+  return text;
+}
+
+function parseListingJson(txt){
+  const clean=String(txt||'').replace(/```json|```/g,'');
+  const start=clean.indexOf('{'), end=clean.lastIndexOf('}');
+  if(start<0||end<=start)throw new Error('AI ka jawab listing format mein nahi aaya. Dobara Generate dabaiye.');
+  try{return JSON.parse(clean.slice(start,end+1));}
+  catch(e){throw new Error('AI ka jawab aadha/kharab aaya (JSON parse fail). Dobara Generate dabaiye.');}
+}
+
+async function gemini(key,parts,opts,fetchFn){
+  const doFetch=fetchFn||fetch;
+  let lastErr=null;
+  for(let i=0;i<GEMINI_MODELS.length;i++){
+    const model=GEMINI_MODELS[i];
+    const req=buildGeminiRequest(model,parts,opts);
+    let r;
+    try{
+      r=await doFetch(req.url,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-goog-api-key':key},
+        body:JSON.stringify(req.body)
+      });
+    }catch(netErr){
+      throw new Error('Internet nahi chal raha ya Google tak request nahi gayi. Connection check karke dobara Generate dabaiye.');
+    }
+    if(r.ok){
+      let data;
+      try{data=await r.json();}
+      catch(e){throw new Error('Google ka jawab padh nahi paya. Dobara Generate dabaiye.');}
+      return parseGeminiText(data);
+    }
+    let googleMsg='';
+    try{const d=await r.json();googleMsg=(d&&d.error&&d.error.message)||'';}catch(e){}
+    lastErr=new Error(mapGeminiError(r.status,googleMsg,model));
+    if(GEMINI_FALLBACK_STATUS.includes(r.status)&&i<GEMINI_MODELS.length-1)continue;
+    throw lastErr;
+  }
+  throw lastErr||new Error('AI se jawab nahi aaya. Dobara Generate dabaiye.');
+}
+// === GEMINI-CORE-END ===
+
+// --- Password (client-side lock) + tab session unlock yaad ---
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function showApp(){
+  $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('apiKey').value=localStorage.getItem('flt_key')||'';
+  if(!$('apiKey').value)$('settingsBox').open=true;
+}
 async function unlock(){
   const pw=$('pwInput').value; if(!pw){$('lockMsg').textContent='Password likhiye.';return;}
   const saved=localStorage.getItem('flt_pw');
   const h=await hash(pw);
   if(!saved){localStorage.setItem('flt_pw',h);}
   else if(saved!==h){$('lockMsg').textContent='Galat password hai.';return;}
-  $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
-  $('apiKey').value=localStorage.getItem('flt_key')||'';
-  if(!$('apiKey').value)$('settingsBox').open=true;
+  sessionStorage.setItem('flt_unlocked','1');
+  showApp();
 }
 $('unlockBtn').onclick=unlock;
 $('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
 if(!localStorage.getItem('flt_pw'))$('lockMsg').textContent='Pehli baar: apna password banaiye.';
-$('logoutBtn').onclick=()=>location.reload();
+if(localStorage.getItem('flt_pw')&&sessionStorage.getItem('flt_unlocked')==='1')showApp();
+$('logoutBtn').onclick=()=>{sessionStorage.removeItem('flt_unlocked');location.reload();};
 $('changePwBtn').onclick=async()=>{const p=$('newPw').value;if(p.length<4){alert('Password kam se kam 4 akshar ka rakhiye.');return;}localStorage.setItem('flt_pw',await hash(p));$('newPw').value='';alert('Password badal gaya.');};
 
-// --- API key ---
-$('saveKeyBtn').onclick=()=>{localStorage.setItem('flt_key',$('apiKey').value.trim());$('keyStatus').textContent='Key save ho gayi ✓';};
+// --- API key: daalte hi auto-save ---
+$('apiKey').addEventListener('input',()=>{
+  localStorage.setItem('flt_key',$('apiKey').value.trim());
+  $('keyStatus').textContent=$('apiKey').value.trim()?'Key save ho gayi ✓ (auto)':'';
+});
 $('testKeyBtn').onclick=async()=>{
   const key=$('apiKey').value.trim(); if(!key){$('keyStatus').textContent='Pehle key daaliye.';return;}
   $('keyStatus').textContent='Test ho raha hai...';
-  try{await gemini(key,[{text:'Sirf "OK" likhiye.'}]);$('keyStatus').textContent='Key kaam kar rahi hai ✓';}
+  try{await gemini(key,[{text:'Sirf "OK" likhiye.'}],{json:false});$('keyStatus').textContent='Key kaam kar rahi hai ✓';}
   catch(e){$('keyStatus').textContent='Key kaam nahi ki: '+e.message;}
 };
-async function gemini(key,parts){
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(key),
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
-  if(!r.ok){let m='HTTP '+r.status;try{const d=await r.json();m=d.error&&d.error.message?d.error.message:m;}catch(_){}throw new Error(m);}
-  const d=await r.json();
-  const c=d.candidates&&d.candidates[0]; if(!c||!c.content||!c.content.parts)throw new Error('AI ne jawab nahi diya, dobara try kijiye.'); return c.content.parts.map(p=>p.text||'').join('');
+
+// --- Extension bridge: listing seedha extension mein, copy-paste nahi ---
+window.addEventListener('message',e=>{
+  if(e.source!==window||!e.data)return;
+  if(e.data.type==='FLT_BRIDGE_READY')bridgeReady=true;
+  if(e.data.type==='FLT_LISTING_ACK'&&e.data.ok){
+    bridgeReady=true;
+    if(bridgeAckTimer){clearTimeout(bridgeAckTimer);bridgeAckTimer=null;}
+    $('bridgeStatus').textContent='✓ Extension mein bhej diya. Ab "Flipkart Seller Hub Kholo" dabaiye.';
+  }
+});
+function sendToExtension(silent){
+  if(!listing)return;
+  window.postMessage({type:'FLT_LISTING',listing:listing},location.origin);
+  if(silent)return;
+  if(bridgeAckTimer)clearTimeout(bridgeAckTimer);
+  bridgeAckTimer=setTimeout(()=>{
+    bridgeAckTimer=null;
+    $('bridgeStatus').textContent='⚠️ Extension nahi mila (naya v2.0.0 extension lagaya hai?). Backup ke liye JSON copy ho gaya hai — extension popup mein "Clipboard se JSON lo" dabaiye.';
+  },1500);
+}
+let editSyncTimer=null;
+function queueExtensionSync(){
+  if(editSyncTimer)clearTimeout(editSyncTimer);
+  editSyncTimer=setTimeout(()=>sendToExtension(true),600);
 }
 
 // --- Photo ---
@@ -275,13 +396,14 @@ function templateListing(v){
   };
 }
 
-// --- GENERATE: photo/name -> sab auto ---
+// --- GENERATE: photo/name -> sab auto -> seedha extension ---
 $('genBtn').onclick=async()=>{
   const name=$('pName').value.trim();
   if(!photoData && !name){$('genStatus').textContent='Pehle photo daaliye ya product ka naam likhiye, phir Generate dabaiye.';$('pName').focus();return;}
   const key=($('apiKey').value||localStorage.getItem('flt_key')||'').trim();
   const btn=$('genBtn'); btn.disabled=true; btn.classList.add('loading');
   $('genBtnText').textContent='AI bhar raha hai...';
+  let aiOk=false;
   try{
     if(key){
       $('genStatus').textContent=photoData?'AI photo dekhkar sab bhar raha hai...':'AI naam se sab bhar raha hai...';
@@ -289,18 +411,18 @@ $('genBtn').onclick=async()=>{
 ${name?'Product naam (user ne likha): '+name:''}
 Sirf JSON dijiye, koi extra text/markdown nahi. Keys:
 "name" (sahi product naam), "brand" (photo mein brand dikhe to wahi, nahi to "Generic"), "category" (Flipkart category jaise "Men T-Shirts"), "color", "size" (jaise "M, L, XL" ya product ke hisaab se), "material", "selling_price" (number, India market ke hisaab se sahi daam ₹ mein), "mrp" (number, selling price se zyada), "stock" (number, 50), "features" (comma se alag khaas baatein),
-"title" (SEO friendly Flipkart title, 120 char ke andar), "highlights" (har line mein ek point), "description" (150-200 shabd, bechne wali bhasha), "specifications" (har line "Naam: Value"), "keywords" (comma se alag search keywords).`;
+"title" (SEO friendly Flipkart title, 120 char ke andar), "highlights" (har line mein ek point), "description" (90-120 shabd, bechne wali bhasha), "specifications" (har line "Naam: Value"), "keywords" (comma se alag search keywords).`;
       const parts=[{text:prompt}];
       if(photoData)parts.push({inline_data:{mime_type:photoData.mime,data:photoData.base64}});
-      const txt=await gemini(key,parts);
-      const p=JSON.parse(txt.replace(/```json|```/g,'').trim());
+      const txt=await gemini(key,parts,{json:true});
+      const p=parseListingJson(txt);
       applyProduct(p);
-      listing={title:p.title,highlights:p.highlights,description:p.description,
-        specifications:p.specifications,keywords:p.keywords,
+      listing={title:p.title||'',highlights:Array.isArray(p.highlights)?p.highlights.join('\n'):(p.highlights||''),
+        description:p.description||'',specifications:p.specifications||'',keywords:p.keywords||'',
         price:String(p.selling_price||$('pPrice').value),mrp:String(p.mrp||$('pMrp').value)};
-      $('genStatus').textContent='✨ Ho gaya! Sab kuch AI ne bhar diya. Edit karna ho to kar lijiye, nahi to JSON copy karke extension se auto-fill kijiye.';
+      aiOk=true;
+      $('genStatus').textContent='✨ Ho gaya! Sab kuch AI ne bhar diya aur listing extension mein bheji ja rahi hai.';
     }else{
-      // Bina key: naam se basic bharo + settings kholo
       if(name){
         applyProduct({name,brand:$('pBrand').value||'Generic',category:$('pCat').value||'General',
           color:$('pColor').value||'Multicolor',size:$('pSize').value||'Standard',
@@ -310,31 +432,59 @@ Sirf JSON dijiye, koi extra text/markdown nahi. Keys:
       }
       listing=templateListing(currentValues());
       $('settingsBox').open=true;
-      $('genStatus').textContent='⚠️ Google AI key nahi hai, isliye basic template se bhara hai. Photo se auto-bharne ke liye neeche Settings mein apni free API key daaliye, phir Generate dabaiye.';
-      $('settingsBox').scrollIntoView({behavior:'smooth'});
+      $('genStatus').textContent='⚠️ Google AI key nahi hai, isliye basic template se bhara hai. Photo se auto-bharne ke liye neeche Settings mein apni free API key daaliye (daalte hi save ho jayegi), phir Generate dabaiye.';
     }
-    showListing();
   }catch(e){
     listing=templateListing(currentValues());
-    showListing();
-    $('genStatus').textContent='AI se nahi bana ('+e.message+'). Basic template se listing bana di hai — key aur internet check karke dobara Generate dabaiye.';
+    $('genStatus').textContent='❌ AI listing nahi bani — wajah: '+e.message+' Basic template se listing bana di hai.';
   }finally{
     btn.disabled=false; btn.classList.remove('loading');
     $('genBtnText').textContent='✨ Generate — Sab Kuch Auto Bharo';
   }
+  showListing();
+  // Listing seedha extension mein + backup JSON auto-copy
+  sendToExtension(false);
+  try{await navigator.clipboard.writeText(JSON.stringify(listing));}catch(_){}
+  if(aiOk)$('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
 };
+
+// --- Editable outputs: har edit JSON + extension mein sync ---
+const OUT_LABELS={title:'Title',highlights:'Highlights',description:'Description',specifications:'Specifications',keywords:'Keywords',price:'Selling Price (₹)',mrp:'MRP (₹)'};
+const OUT_ROWS={title:2,highlights:4,description:6,specifications:5,keywords:2,price:1,mrp:1};
 function showListing(){
-  const labels={title:'Title',highlights:'Highlights',description:'Description',specifications:'Specifications',keywords:'Keywords',price:'Selling Price (₹)',mrp:'MRP (₹)'};
-  $('outputs').innerHTML=Object.keys(labels).map(k=>
-    `<label>${labels[k]}</label><div class="out" id="out_${k}"></div><button class="btn ghost" data-copy="${k}">📋 Copy</button>`).join('');
-  Object.keys(labels).forEach(k=>{$('out_'+k).textContent=listing[k]||'';});
-  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(listing[b.dataset.copy]||'');b.textContent='✓ Copy ho gaya';setTimeout(()=>b.textContent='📋 Copy',1500);});
+  $('outputs').innerHTML=Object.keys(OUT_LABELS).map(k=>
+    `<label>${OUT_LABELS[k]}</label><textarea class="out" id="out_${k}" rows="${OUT_ROWS[k]}"></textarea><button class="btn ghost" data-copy="${k}">📋 Copy</button>`).join('');
+  Object.keys(OUT_LABELS).forEach(k=>{
+    const el=$('out_'+k); el.value=listing[k]||'';
+    el.addEventListener('input',()=>{syncEdits();queueExtensionSync();});
+  });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+    syncEdits();
+    try{await navigator.clipboard.writeText(listing[b.dataset.copy]||'');b.textContent='✓ Copy ho gaya';}
+    catch(_){b.textContent='Copy nahi hua';}
+    setTimeout(()=>b.textContent='📋 Copy',1500);
+  });
   $('resultCard').classList.remove('hidden');
   localStorage.setItem('flt_last_listing',JSON.stringify(listing));
-  $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function syncEdits(){if(!listing)return;listing.price=String($('pPrice').value||listing.price);listing.mrp=String($('pMrp').value||listing.mrp);}
-$('copyJsonBtn').onclick=async()=>{syncEdits();try{await navigator.clipboard.writeText(JSON.stringify(listing));alert('JSON copy ho gaya. Extension popup mein "Clipboard se JSON lo" dabaiye.');}catch(_){alert('Copy nahi ho paya. JSON Download karke extension mein paste kijiye.');}};
+function syncEdits(){
+  if(!listing)return;
+  Object.keys(OUT_LABELS).forEach(k=>{
+    const el=$('out_'+k);
+    if(el)listing[k]=el.value;
+  });
+  // Upar wale product fields ke edits bhi listing mein
+  if($('pPrice').value)listing.price=String($('pPrice').value);
+  if($('pMrp').value)listing.mrp=String($('pMrp').value);
+  const pt=$('out_price'), mt=$('out_mrp');
+  if(pt&&document.activeElement!==pt)pt.value=listing.price;
+  if(mt&&document.activeElement!==mt)mt.value=listing.mrp;
+  localStorage.setItem('flt_last_listing',JSON.stringify(listing));
+}
+['pName','pBrand','pCat','pColor','pSize','pMat','pPrice','pMrp','pStock','pFeat'].forEach(id=>{
+  $(id).addEventListener('input',()=>{if(listing){syncEdits();queueExtensionSync();}});
+});
+$('copyJsonBtn').onclick=async()=>{syncEdits();sendToExtension(true);try{await navigator.clipboard.writeText(JSON.stringify(listing));alert('JSON copy ho gaya. Extension popup mein "Clipboard se JSON lo" dabaiye.');}catch(_){alert('Copy nahi ho paya. JSON Download karke extension mein paste kijiye.');}};
 $('downloadJsonBtn').onclick=()=>{syncEdits();
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(listing,null,2)],{type:'application/json'}));

@@ -1,4 +1,4 @@
-// Flipkart Listing Auto Fill — content script
+// Flipkart Listing Auto Fill v2.0.0 — content script (seller.flipkart.com)
 // Seller Hub ke listing form mein data bhar deta hai. Submit KABHI nahi karta.
 
 const FIELD_RULES = [
@@ -98,7 +98,7 @@ function showToast(msg) {
 async function runAutofill(listing) {
   const data = listing || (await chrome.storage.local.get("listing")).listing;
   if (!data || !Object.values(data).some(Boolean)) {
-    showToast("Pehle extension popup mein listing data bhariye.");
+    showToast("Listing nahi mili. Pehle tool mein photo/naam daalkar Generate dabaiye, listing khud extension mein aa jayegi.");
     return { message: "Listing data khaali hai." };
   }
   const filled = fillListing(data);
