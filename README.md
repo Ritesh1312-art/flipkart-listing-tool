@@ -1,34 +1,49 @@
-# Flipkart Listing Tool v4.0 + Auto-Fill Extension v2.0.0
+# Flipkart Listing Tool v6.0 SAARE BOXES + Auto-Fill Extension v3.0.0
 
-Ek-ek Flipkart listing banane ka tool. Photo ya naam daaliye, Google AI (Gemini 3.8) free-tier key se poori listing taiyaar milti hai aur **khud extension mein chali jati hai** — copy-paste nahi hai. Phir Chrome extension Flipkart Seller Hub ke form ko auto-fill kar deta hai. Aapke haath mein bas **Submit** rehta hai.
+Photo ya naam daaliye, Google AI (Gemini, sabse tez model race) Seller Hub ke **saare boxes** bhar deta hai aur listing **khud extension mein chali jati hai** — copy-paste nahi hai. Phir Chrome extension Flipkart Seller Hub ke har tab ka form auto-fill kar deta hai. Aapke haath mein bas **photo lagana aur Submit / Send to QC** rehta hai.
 
 Tool live hai: https://ritesh1312-art.github.io/flipkart-listing-tool/
 
-Flipkart ki API nahi hai, isliye listing auto-post nahi hoti. Photo bhi khud lagani hoti hai (browser security ki wajah se extension photo upload nahi kar sakta).
+## Saare boxes jo AI bharta hai
+
+1. **Vertical aur Brand** — Vertical, Brand, Category
+2. **Images** — Front / Back / Side / Fabric / Pattern photo slots (Front photo se AI pehchanta hai)
+3. **Price, Stock aur Shipping** — Seller SKU ID, Listing Status, MRP, Selling Price, Stock, Fulfilled By, Procurement SLA, Shipping Provider, Local/National Delivery Charge, HSN Code, Tax/GST, Country of Origin, Manufacturer Details, Packer Details
+4. **Product Description** — Color, Ideal For, Sleeve, Type, Occasion, Size, Material/Fabric, Product Title, Features
+5. **Additional Description** — Highlights, Specifications, Search Keywords, Description
+6. **Variants** — Color + Size ke combination, har variant ka apna SKU, MRP, Price, Status, Stock
+
+Manufacturer/Packer ek baar sahi likh dein to tool yaad rakh leta hai aur har listing mein wahi bharta hai (AI ke andaaze se upar).
 
 ## Pehli baar setup (sirf ek baar)
 
-1. Tool kholiye, apna password banaiye (ek baar kholne par is tab mein dobara nahi lagega)
-2. **⚙️ Settings — Google AI Key aur Password** kholkar apni Google AI key daaliye — daalte hi khud save ho jati hai. Free key: https://aistudio.google.com/apikey
-3. Extension lagana: zip extract kijiye → Chrome mein `chrome://extensions` → **Developer mode** ON → **Load unpacked** → extract kiya hua folder select kijiye. Popup mein **v2.0.0** dikhna chahiye.
+1. Tool kholiye, apna password banaiye
+2. **⚙️ Settings** mein apni Google AI key daaliye — daalte hi khud save. Free key: https://aistudio.google.com/apikey
+3. Extension: zip extract → Chrome `chrome://extensions` → **Developer mode** ON → **Load unpacked** → folder select. Popup mein **v3.0.0** dikhna chahiye. (Purana extension hai to use hata kar naya lagayein.)
 
 ## Har listing — bas 3 step
 
-1. Tool mein **photo daaliye** ya **naam likhiye**, phir **✨ Generate — Sab Kuch Auto Bharo** dabaiye. Listing taiyaar hokar khud extension mein chali jayegi ("✓ Extension mein bhej diya" dikhega). Edit karna ho to kar lijiye, edits bhi khud extension mein update ho jate hain.
-2. **🛒 Flipkart Seller Hub Kholo** dabaiye, login karke nayi listing ka page kholiye, category chuniye.
-3. Page par purple **⚡ Auto Fill Listing** button dabaiye — title, highlights, description, specifications, keywords, price, MRP auto-fill ho jayega. Photo khud lagaiye, check karke **Submit** dabaiye.
+1. Tool mein **Front photo** ya **naam**, phir **✨ Generate — Saare Boxes Auto Bharo**. Saare boxes bhar jayenge, listing khud extension mein chali jayegi. Edit karna ho to kar lijiye, edits bhi khud update ho jate hain.
+2. **🛒 Flipkart Seller Hub Kholo** → login → **Listings → Add a Single Listing** → Vertical/Brand chuniye.
+3. Har tab par purple **⚡ Auto Fill Listing** dabaiye — us tab ke boxes bhar jayenge. Photo khud lagaiye, check karke **Send to QC** dabaiye.
 
-Extension kabhi khud submit nahi karta. Price/MRP kabhi alag step par hote hain, wahan jaakar dobara **⚡ Auto Fill Listing** dabaiye. Category ke khaas attributes haath se bharne pad sakte hain.
+## Imaandaar limits
+
+- **Photo extension upload nahi kar sakta** (browser security) — 5 photo slots tool mein taiyaar rakhiye, Seller Hub mein wahi photo usi slot mein haath se lagaiye.
+- **Dropdown** (Listing Status, Fulfilled By, Ideal For jaise) tabhi bharte hain jab option ka naam AI ke jawab se match kare; match na ho to extension toast mein bata deta hai kaun se boxes reh gaye — wo haath se chunne padenge.
+- **Variant table** best-effort bharata hai (column naam se pehchankar); variant banana (color/size jodkar table generate karna) Seller Hub mein haath se hoga, phir Auto Fill dabaiye.
+- **HSN / Tax / Manufacturer** AI ka andaaza hai — Submit se pehle check kar lena, galat HSN par QC reject ho sakta hai.
+- Extension kabhi khud submit nahi karta. Flipkart ki API nahi hai, listing auto-post nahi hoti.
 
 ## Agar kuch atke
 
-- **"Extension nahi mila"** aaye to naya v2.0.0 extension lagaya hai ya nahi check kijiye. Backup: Generate par JSON khud copy ho jata hai — extension popup mein **📋 Clipboard se JSON lo** dabaiye.
-- **Key error** aaye to tool wajah saaf batata hai (key galat / quota khatm / server busy) aur Google ka exact message bhi dikhata hai.
-- Key na ho to Generate basic template se bharega.
+- **"Extension nahi mila"** — naya v3.0.0 extension lagaya hai ya nahi check kijiye. Backup: Generate par JSON khud copy ho jata hai — extension popup mein **📋 Clipboard se JSON lo** dabaiye.
+- **Key error** — tool wajah saaf batata hai aur Google ka exact message bhi dikhata hai.
+- Key na ho to Generate basic template se saare boxes bharega (HSN khaali rahega, wo haath se bharna hoga).
 
-Dhyaan dein: password aur API key sirf usi browser mein save hote hain jisme tool khulta hai (localStorage). Code mein koi secret nahi hai.
+Password aur API key sirf usi browser mein save hote hain (localStorage). Code mein koi secret nahi hai.
 
 ## Files
 
-- `index.html` — web tool v4.0 (password lock, Google AI key auto-save, Generate, extension bridge)
-- `extension/` — Chrome extension v2.0.0 (Manifest V3): `bridge.js` tool se listing leta hai, `content.js` seller.flipkart.com par auto-fill karta hai, popup mein ek **✨ Is page par Auto Fill karo** button hai
+- `index.html` — web tool v6.0 (password lock, API key auto-save, saare boxes, variants, extension bridge, ultra-fast model race)
+- `extension/` — Chrome extension v3.0.0 (Manifest V3): `bridge.js` tool se listing leta hai, `content.js` seller.flipkart.com par saare boxes + dropdown + keywords tag-box + variant table auto-fill karta hai

@@ -1,4 +1,4 @@
-// Flipkart Listing Auto Fill v2.0.0 — popup
+// Flipkart Listing Auto Fill v3.0.0 — popup
 // Listing tool se bridge ke through khud aa jati hai. Ek hi main button: Auto Fill.
 const FIELDS = ["title", "highlights", "description", "specifications", "keywords", "price", "mrp"];
 const statusEl = document.getElementById("status");
