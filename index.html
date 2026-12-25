@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flipkart Listing Tool v4.0</title>
+<title>Flipkart Listing Tool v5.0 ULTRA FAST</title>
+<link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
+<link rel="dns-prefetch" href="https://generativelanguage.googleapis.com">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
 <style>
   *{box-sizing:border-box}
@@ -116,7 +118,7 @@
 <body>
 
 <div id="lock" class="card">
-  <h2>✨ Flipkart Listing Tool <span class="ver">v4.0</span></h2>
+  <h2>✨ Flipkart Listing Tool <span class="ver">v5.0 ⚡ULTRA FAST</span></h2>
   <p class="small" id="lockMsg">Password daaliye.</p>
   <label>Password</label>
   <input type="password" id="pwInput" autocomplete="current-password" placeholder="Apna password">
@@ -126,7 +128,7 @@
 
 <div id="app" class="hidden">
 <header>
-  <h1>✨ Flipkart Listing Tool <span class="ver">v4.0</span></h1>
+  <h1>✨ Flipkart Listing Tool <span class="ver">v5.0 ⚡ULTRA FAST</span></h1>
   <div>
     <a class="btn yellow" href="https://seller.flipkart.com/" target="_blank" rel="noopener">Flipkart Seller Login</a>
     <button class="btn ghost" id="logoutBtn">Lock</button>
@@ -189,7 +191,7 @@
     <summary>⚙️ Settings — Google AI Key aur Password</summary>
     <label>Google AI (Gemini) API Key — free tier</label>
     <input type="password" id="apiKey" placeholder="AQ. ya AIza... apni Google AI key daaliye">
-    <p class="small">Key daalte hi <b>khud save</b> ho jati hai, alag se Save dabane ki zaroorat nahi. Yahi key (Gemini 3.8) photo/naam dekhkar saari jaankari auto bharti hai. Key sirf isi browser mein save hoti hai, sirf Google ko bheji jati hai. Key na ho to Generate basic template se bharega.</p>
+    <p class="small">Key daalte hi <b>khud save</b> ho jati hai, alag se Save dabane ki zaroorat nahi. Yahi key (sabse tez Gemini model) photo/naam dekhkar saari jaankari auto bharti hai. Key sirf isi browser mein save hoti hai, sirf Google ko bheji jati hai. Key na ho to Generate basic template se bharega.</p>
     <button class="btn ghost" id="testKeyBtn">Key Test Kijiye</button>
     <span id="keyStatus" class="small status"></span>
     <hr>
@@ -209,14 +211,19 @@ let bridgeReady=false, bridgeAckTimer=null;
 
 // === GEMINI-CORE-START ===
 // Gemini API core — unit test isi block ko Node mein chalata hai.
-const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-2.5-flash-lite'];
+// ULTRA FAST order: 3.6 minimal-thinking pehle (3.8 se tez), phir 2.5-lite (thinking band), aakhir mein 3.8
+const GEMINI_MODELS=['gemini-3.6-flash','gemini-2.5-flash-lite','gemini-3.8-flash'];
+const GEMINI_HEDGE_MS=6000; // pehla model 6s se zyada le to dusra parallel shuru, jo pehle jawab de wahi jeete
 const GEMINI_FALLBACK_STATUS=[404,429,503];
 
 function buildGeminiRequest(model,parts,opts){
   opts=opts||{};
-  const generationConfig={maxOutputTokens:opts.json?2048:256};
+  const generationConfig={maxOutputTokens:opts.json?1024:64,temperature:0.4};
   if(opts.json)generationConfig.responseMimeType='application/json';
-  if(/^gemini-3\./.test(model))generationConfig.thinkingConfig={thinkingLevel:'low'};
+  // Sabse kam thinking = sabse tez: 3.6 par minimal, 3.8 par low (minimal unsupported), 2.5-lite par thinking band
+  if(model==='gemini-3.6-flash')generationConfig.thinkingConfig={thinkingLevel:'minimal'};
+  else if(/^gemini-3\./.test(model))generationConfig.thinkingConfig={thinkingLevel:'low'};
+  else if(/^gemini-2\.5/.test(model))generationConfig.thinkingConfig={thinkingBudget:0};
   return {
     url:'https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
     body:{contents:[{parts:parts}],generationConfig:generationConfig}
@@ -256,33 +263,72 @@ function parseListingJson(txt){
   catch(e){throw new Error('AI ka jawab aadha/kharab aaya (JSON parse fail). Dobara Generate dabaiye.');}
 }
 
+async function geminiOne(key,parts,opts,fetchFn,model,signal){
+  const req=buildGeminiRequest(model,parts,opts);
+  let r;
+  try{
+    r=await fetchFn(req.url,{
+      method:'POST',signal:signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify(req.body)
+    });
+  }catch(netErr){
+    if(netErr&&netErr.name==='AbortError')throw netErr;
+    const e=new Error('Internet nahi chal raha ya Google tak request nahi gayi. Connection check karke dobara Generate dabaiye.');
+    e.fallback=true; throw e;
+  }
+  if(r.ok){
+    let data;
+    try{data=await r.json();}
+    catch(e){throw new Error('Google ka jawab padh nahi paya. Dobara Generate dabaiye.');}
+    return parseGeminiText(data);
+  }
+  let googleMsg='';
+  try{const d=await r.json();googleMsg=(d&&d.error&&d.error.message)||'';}catch(e){}
+  const err=new Error(mapGeminiError(r.status,googleMsg,model));
+  err.status=r.status;
+  err.fallback=GEMINI_FALLBACK_STATUS.includes(r.status);
+  throw err;
+}
+
 async function gemini(key,parts,opts,fetchFn){
   const doFetch=fetchFn||fetch;
+  const hedgeMs=(opts&&opts.hedgeMs!==undefined)?opts.hedgeMs:GEMINI_HEDGE_MS;
   let lastErr=null;
   for(let i=0;i<GEMINI_MODELS.length;i++){
     const model=GEMINI_MODELS[i];
-    const req=buildGeminiRequest(model,parts,opts);
-    let r;
+    const next=GEMINI_MODELS[i+1];
+    const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+    const ctl2=(typeof AbortController!=='undefined')?new AbortController():null;
     try{
-      r=await doFetch(req.url,{
-        method:'POST',
-        headers:{'Content-Type':'application/json','x-goog-api-key':key},
-        body:JSON.stringify(req.body)
+      if(!next||hedgeMs<=0){
+        return await geminiOne(key,parts,opts,doFetch,model,ctl?ctl.signal:undefined);
+      }
+      // Hedged race: pehla model slow ho to hedgeMs baad dusra parallel; pehla safal jawab jeete, haarne wala abort
+      return await new Promise((resolve,reject)=>{
+        let settled=false, hedgeTimer=null, firstErr=null, secondStarted=false;
+        const win=v=>{if(settled)return;settled=true;clearTimeout(hedgeTimer);try{ctl&&ctl.abort();}catch(e){}try{ctl2&&ctl2.abort();}catch(e){}resolve(v);};
+        const lose=(e,isSecond)=>{
+          if(settled)return;
+          if(e&&e.name==='AbortError')return;
+          if(!isSecond&&!secondStarted&&!e.fallback){settled=true;clearTimeout(hedgeTimer);reject(e);return;}
+          if(!isSecond){firstErr=e;if(!secondStarted)startSecond();return;}
+          settled=true;clearTimeout(hedgeTimer);reject(firstErr||e);
+        };
+        const startSecond=()=>{
+          if(secondStarted||settled)return; secondStarted=true; clearTimeout(hedgeTimer);
+          if(opts&&opts.onHedge)opts.onHedge(next);
+          geminiOne(key,parts,opts,doFetch,next,ctl2?ctl2.signal:undefined).then(win,e=>lose(e,true));
+        };
+        hedgeTimer=setTimeout(startSecond,hedgeMs);
+        geminiOne(key,parts,opts,doFetch,model,ctl?ctl.signal:undefined).then(win,e=>lose(e,false));
       });
-    }catch(netErr){
-      throw new Error('Internet nahi chal raha ya Google tak request nahi gayi. Connection check karke dobara Generate dabaiye.');
+    }catch(e){
+      lastErr=e;
+      // Race mein dusra model bhi try ho chuka hai; sirf tab aage badho jab error fallback-wala ho aur model bacha ho
+      if(e&&e.fallback&&i<GEMINI_MODELS.length-2)continue;
+      throw e;
     }
-    if(r.ok){
-      let data;
-      try{data=await r.json();}
-      catch(e){throw new Error('Google ka jawab padh nahi paya. Dobara Generate dabaiye.');}
-      return parseGeminiText(data);
-    }
-    let googleMsg='';
-    try{const d=await r.json();googleMsg=(d&&d.error&&d.error.message)||'';}catch(e){}
-    lastErr=new Error(mapGeminiError(r.status,googleMsg,model));
-    if(GEMINI_FALLBACK_STATUS.includes(r.status)&&i<GEMINI_MODELS.length-1)continue;
-    throw lastErr;
   }
   throw lastErr||new Error('AI se jawab nahi aaya. Dobara Generate dabaiye.');
 }
@@ -355,11 +401,11 @@ $('photo').onchange=e=>{
   $('preview').src=URL.createObjectURL(f); $('preview').classList.remove('hidden');
   const img=new Image();
   img.onload=()=>{
-    const max=1024, scale=Math.min(1,max/Math.max(img.width,img.height));
+    const max=640, scale=Math.min(1,max/Math.max(img.width,img.height));
     const cv=document.createElement('canvas');
     cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-    photoData={mime:'image/jpeg', base64:cv.toDataURL('image/jpeg',0.85).split(',')[1]};
+    photoData={mime:'image/jpeg', base64:cv.toDataURL('image/jpeg',0.72).split(',')[1]};
     $('genStatus').textContent='Photo lag gayi ✓ Ab Generate dabaiye — baaki sab AI bharega.';
   };
   img.onerror=()=>{$('genStatus').textContent='Photo padh nahi paya, dusri photo try kijiye.';};
@@ -402,26 +448,26 @@ $('genBtn').onclick=async()=>{
   if(!photoData && !name){$('genStatus').textContent='Pehle photo daaliye ya product ka naam likhiye, phir Generate dabaiye.';$('pName').focus();return;}
   const key=($('apiKey').value||localStorage.getItem('flt_key')||'').trim();
   const btn=$('genBtn'); btn.disabled=true; btn.classList.add('loading');
-  $('genBtnText').textContent='AI bhar raha hai...';
+  const t0=Date.now();
+  const tick=setInterval(()=>{$('genBtnText').textContent='⚡ AI bhar raha hai... '+Math.round((Date.now()-t0)/1000)+'s';},500);
+  $('genBtnText').textContent='⚡ AI bhar raha hai... 0s';
   let aiOk=false;
   try{
     if(key){
       $('genStatus').textContent=photoData?'AI photo dekhkar sab bhar raha hai...':'AI naam se sab bhar raha hai...';
-      const prompt=`Aap Flipkart seller listing expert hain. ${photoData?'Di gayi product photo ko dhyaan se dekhkar':'Product naam se'} saari jaankari bhariye aur poori listing banaiye.
-${name?'Product naam (user ne likha): '+name:''}
-Sirf JSON dijiye, koi extra text/markdown nahi. Keys:
-"name" (sahi product naam), "brand" (photo mein brand dikhe to wahi, nahi to "Generic"), "category" (Flipkart category jaise "Men T-Shirts"), "color", "size" (jaise "M, L, XL" ya product ke hisaab se), "material", "selling_price" (number, India market ke hisaab se sahi daam ₹ mein), "mrp" (number, selling price se zyada), "stock" (number, 50), "features" (comma se alag khaas baatein),
-"title" (SEO friendly Flipkart title, 120 char ke andar), "highlights" (har line mein ek point), "description" (90-120 shabd, bechne wali bhasha), "specifications" (har line "Naam: Value"), "keywords" (comma se alag search keywords).`;
+      const prompt=`Flipkart listing expert. ${photoData?'Photo dekhkar':'Naam se'} listing banao. Sirf JSON, koi extra text nahi.
+${name?'Naam: '+name:''}
+Keys: "name","brand"(dikhhe to wahi warna Generic),"category","color","size","material","selling_price"(number ₹ India rate),"mrp"(number, price se zyada),"stock":50,"features"(comma alag, 4),"title"(SEO, 110 char andar),"highlights"(4 line, har line ek point),"description"(50-70 shabd),"specifications"(5 line, "Naam: Value"),"keywords"(8, comma alag).`;
       const parts=[{text:prompt}];
       if(photoData)parts.push({inline_data:{mime_type:photoData.mime,data:photoData.base64}});
-      const txt=await gemini(key,parts,{json:true});
+      const txt=await gemini(key,parts,{json:true,onHedge:m=>{$('genStatus').textContent='⚡ Pehla model slow hai, dusra tez model parallel chala diya hai...';}});
       const p=parseListingJson(txt);
       applyProduct(p);
       listing={title:p.title||'',highlights:Array.isArray(p.highlights)?p.highlights.join('\n'):(p.highlights||''),
         description:p.description||'',specifications:p.specifications||'',keywords:p.keywords||'',
         price:String(p.selling_price||$('pPrice').value),mrp:String(p.mrp||$('pMrp').value)};
       aiOk=true;
-      $('genStatus').textContent='✨ Ho gaya! Sab kuch AI ne bhar diya aur listing extension mein bheji ja rahi hai.';
+      $('genStatus').textContent='✨ Ho gaya sirf '+((Date.now()-t0)/1000).toFixed(1)+' second mein! Listing extension mein bheji ja rahi hai.';
     }else{
       if(name){
         applyProduct({name,brand:$('pBrand').value||'Generic',category:$('pCat').value||'General',
@@ -438,6 +484,7 @@ Sirf JSON dijiye, koi extra text/markdown nahi. Keys:
     listing=templateListing(currentValues());
     $('genStatus').textContent='❌ AI listing nahi bani — wajah: '+e.message+' Basic template se listing bana di hai.';
   }finally{
+    clearInterval(tick);
     btn.disabled=false; btn.classList.remove('loading');
     $('genBtnText').textContent='✨ Generate — Sab Kuch Auto Bharo';
   }
